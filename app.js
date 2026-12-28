@@ -47,7 +47,7 @@ async function preparaYT() {
   if (E.cancion !== c) return;
   yt = new YT.Player('ytp', {height: 200, width: '100%', videoId: c.youtube, playerVars: {playsinline: 1, rel: 0}, events: {
     onStateChange: e => { if (E.cancion !== c) return; sonando = e.data === 1; ytT = yt.getCurrentTime(); ytP = performance.now() / 1000; boton(); },
-    onError: () => aviso('Ese video no deja reproducirse fuera de YouTube. Cambia el código de YouTube en config.js.', 8000)}});
+    onError: () => c.respaldo && !c.intento ? (c.intento = 1, yt.cueVideoById(c.respaldo)) : aviso('Ese video no deja reproducirse fuera de YouTube. Cambia el código de YouTube en config.js.', 8000)}});
 }
 function calla() { sonando = false; if (grupo) { try { grupo.gain.setTargetAtTime(0, ctx.currentTime, .03); } catch {} } audio?.pause(); if (yt?.pauseVideo) yt.pauseVideo(); boton(); }
 async function suena() {

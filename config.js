@@ -6,7 +6,7 @@ window.CONFIG = {
   // bpm  = qué tan rápido va el "tum, tum, tum"
   // paso = cada cuántos tum pisan (más grande = caminan más despacio)
   canciones: [
-    { id: 'elephant', nombre: 'Elephant · Tame Impala', youtube: 'LnKUD_OztRE', bpm: 123, paso: 3 },
+    { id: 'elephant', nombre: 'Elephant · Tame Impala', youtube: 'z7q9W2PNhJ4', respaldo: 'LnKUD_OztRE', bpm: 123, paso: 3 },
   ],
 
   fondos: [

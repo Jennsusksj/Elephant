@@ -20,11 +20,11 @@ Abre la página, toca **Personalizar**, elige todo y toca **Copiar link**. El li
 
 Todo está en `config.js`:
 
-- **Canción:** `youtube` es el código del video, `bpm` qué tan rápido va el "tum" y `paso` cada cuántos tum pisan. La música suena desde el video oficial de YouTube.
+- **Canción:** `youtube` es el código del video, `respaldo` otro video por si el primero falla, `bpm` qué tan rápido va el "tum" y `paso` cada cuántos tum pisan. La música suena desde el video oficial de YouTube.
 - **Fondo:** sube el archivo al repositorio y agrega una línea como `{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },`.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=2` al final de `index.html` (en las tres líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=3` al final de `index.html` (en las tres líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
