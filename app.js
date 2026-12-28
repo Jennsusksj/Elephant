@@ -65,7 +65,7 @@ function ponFondo(f) {
   E.fondo = f; med = null; tF = performance.now(); const u = f.url || f.archivo; pinta(); if (!u) return;
   const vid = f.video ?? /\.(mp4|mov|webm|m4v)$/i.test(u), el = document.createElement(vid ? 'video' : 'img'), mal = () => E.fondo === f && aviso('No pude abrir ese fondo. Prueba con una foto .jpg o un video .mp4.');
   el.onerror = mal; if (vid) { Object.assign(el, {muted: true, loop: true, playsInline: true}); el.onloadeddata = () => { if (E.fondo !== f) return; med = el; medV = true; tF = performance.now(); el.play().catch(() => {}); }; }
-  else el.onload = () => { if (E.fondo !== f) return; const k = Math.min(1, 2048 / Math.max(el.naturalWidth, el.naturalHeight)), c = document.createElement('canvas'); c.width = el.naturalWidth * k; c.height = el.naturalHeight * k; c.getContext('2d').drawImage(el, 0, 0, c.width, c.height); medV = false; esc.fondo(c, c.width, c.height); med = c; tF = performance.now(); };
+  else el.onload = () => { if (E.fondo !== f) return; const k = Math.min(1, 2048 / Math.max(el.naturalWidth, el.naturalHeight)), c = document.createElement('canvas'); c.width = el.naturalWidth * k; c.height = el.naturalHeight * k; c.getContext('2d').drawImage(el, 0, 0, c.width, c.height); medV = false; esc.fondo(c, c.width, c.height, f.horizonte); med = c; tF = performance.now(); };
   el.src = u; if (vid) el.load();
 }
 
@@ -114,7 +114,7 @@ let grab = null; $('graba').onclick = async () => {
 let tEl = performance.now(), vis = 0;
 function cuadro() {
   const n = performance.now(), m = $('marco'), dp = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, 1920 / (m.clientHeight * dp), 1920 / (m.clientWidth * dp)); if (!grab && m.clientWidth) esc.tam(Math.round(m.clientWidth * dp * k) & ~1, Math.round(m.clientHeight * dp * k) & ~1);
-  if (med && medV && med.readyState > 1) { if (med.paused) med.play().catch(() => {}); esc.fondo(med, med.videoWidth, med.videoHeight); }
+  if (med && medV && med.readyState > 1) { if (med.paused) med.play().catch(() => {}); esc.fondo(med, med.videoWidth, med.videoHeight, E.fondo.horizonte); }
   const s = (n - tF) / 1000, r = (a, b) => Math.min(1, Math.max(0, (s - a) / (b - a))); let e1 = 0, e2 = 0;
   if (med) { if (E.estilo === 'cambia') { e1 = r(6, 10); } else { e1 = r(0, 1.6); e2 = E.estilo === 'real' ? r(0, 1.6) : 0; } }
   const ver = E.elefante ? Math.min(1, (n - tEl) / 1000 / 5 - .12) : -1; let B = Math.max(0, tums() + 2400);

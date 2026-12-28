@@ -10,15 +10,15 @@ window.CONFIG = {
   ],
 
   fondos: [
-    { id: 'noche',    nombre: 'Noche estrellada' },
-    { id: 'amanecer', nombre: 'Amanecer', archivo: 'amanecer.mp4' },
+    // horizonte: en qué punto de la foto se pierde el camino (0 a 1, desde arriba a la izquierda)
+    { id: 'camino', nombre: 'Nuestro amanecer', archivo: 'camino.jpg', horizonte: [.33, .73] },
     // { id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },
   ],
 
   // Cómo abre la página cuando el link no dice nada más
   inicio: {
     cancion: 'elephant',
-    fondo: 'amanecer',
+    fondo: 'camino',
     estilo: 'cambia',      // 'cambia' (noche -> amanecer en letras), 'letras' o 'real'
     elefante: true,
     titulo: '',            // texto de la invitación; vacío = solo el movimiento
