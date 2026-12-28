@@ -2,7 +2,7 @@
 
 Dos personas hechas de letras caminan despacio, de la mano, al ritmo de la canción que elijas. Sirve como invitación: eliges canción, fondo, colores y texto, y mandas el link.
 
-Página: https://jennsusksj.github.io/elephant/
+Página: https://jennsusksj.github.io/Elephant/
 
 Hecho por [@Jennsusksj](https://github.com/Jennsusksj).
 
