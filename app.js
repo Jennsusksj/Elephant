@@ -154,7 +154,7 @@ function cuadro() {
   if (E.estilo === 'cambia' && (n - tF) / 1000 > 100) tF = n;                                    // al final las letras se sueltan y vuelve a empezar
   const s = E.estilo === 'cambia' ? (n - tF) / 1000 : 60, r = (a, b) => Math.min(1, Math.max(0, (s - a) / (b - a))), ease = x => x * x * (3 - 2 * x);
   const arma = {w1: s < 2.2 ? r(.3, 2.2) : 2, alto: s < 6 ? -.1 + 2.3 * r(2, 5.6) : 9, e1: med ? r(9, 17) : 0, e2: 0, ver: E.elefante ? r(15, 22) * 1.13 - .13 : -1, w2: s < 9 ? r(6.5, 8.5) : 2, fin: r(95, 98.5) * 1.01,
-    ...(anim.escena === 2 ? {anda: s < 3.6 ? 1.05 * ease(r(.2, 3.2)) : 9, crece: s < 13 ? 1.6 * r(4.5, 12.5) : 9} : {lejos: s < 3.6 ? -4 + 44 * r(.2, 3.6) ** 2 : 1e6, crece: s < 13 ? 1.75 * ease(r(4.5, 12.5)) : 3})};
+    ...(anim.escena === 2 ? {anda: s < 3 ? 1.05 * ease(r(.1, 2.8)) : 9, alto: s < 4 ? -.1 + 2.3 * r(.3, 3.4) : 9, crece: s < 4.5 ? 1.6 * r(.2, 4.2) : 9, e1: med ? r(.2, 4.8) : 0, ver: E.elefante ? r(1.5, 6) * 1.13 - .13 : -1, w2: s < 5 ? r(1.5, 3.2) : 2} /* todo a la vez */ : {lejos: s < 3.6 ? -4 + 44 * r(.2, 3.6) ** 2 : 1e6, crece: s < 13 ? 1.75 * ease(r(4.5, 12.5)) : 3})};
   if (arma.fin) arma.ver = Math.min(arma.ver, 1 - arma.fin * 1.2);
   const B = grab ? gB + (n - gT) / 1000 * E.bpm / 60 : Math.max(0, tums() + 2400);
   esc.pinta({B, k: E.paso, t: n / 1000, ...arma, ...window.PRUEBA}); requestAnimationFrame(cuadro);

@@ -37,7 +37,7 @@ Todo está en `config.js`:
 - **Fecha y lugar:** `sello` es el texto chiquito de arriba.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=8` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=9` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
