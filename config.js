@@ -11,7 +11,7 @@ window.CONFIG = {
 
   fondos: [
     // horizonte: en qué punto de la foto se pierde el camino (0 a 1, desde arriba a la izquierda)
-    { id: 'camino', nombre: 'Nuestro amanecer', archivo: 'camino.jpg', horizonte: [.33, .73] },
+    { id: 'camino', nombre: 'Nuestro amanecer', archivo: 'cielo.jpg', horizonte: [.5, .96] },
     // { id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },
   ],
 
@@ -19,8 +19,10 @@ window.CONFIG = {
   inicio: {
     cancion: 'elephant',
     fondo: 'camino',
-    estilo: 'cambia',      // 'cambia' (noche -> amanecer en letras), 'letras' o 'real'
+    estilo: 'cambia',      // 'cambia' (se va armando letra por letra) o 'letras' (ya armado)
     elefante: true,
+    // en chiquito, arriba: fecha y hora del amanecer, y el lugar
+    sello: ['vie 25 dic 2026 · 6:06 a. m.', 'Popayán, Colombia · 2.49° N 76.56° O'],
     titulo: '',            // texto de la invitación; vacío = solo el movimiento
     detalle: '',
     // persona 1 y 2: camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba, gafas

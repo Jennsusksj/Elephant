@@ -22,9 +22,10 @@ Todo está en `config.js`:
 
 - **Canción:** `youtube` es el código del video, `respaldo` otro video por si el primero falla, `bpm` qué tan rápido va el "tum" y `paso` cada cuántos tum pisan. La música suena desde el video oficial de YouTube.
 - **Fondo:** sube el archivo al repositorio y agrega una línea como `{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg', horizonte: [.5, .6] },`. `horizonte` es el punto de la foto donde se pierde el camino.
+- **Fecha y lugar:** `sello` es el texto chiquito de arriba.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=4` al final de `index.html` (en las tres líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=5` al final de `index.html` (en las tres líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
@@ -34,5 +35,6 @@ Si después de un cambio la página se ve igual, sube el número de `?v=4` al fi
 | `index.html` | La página y el menú |
 | `escena.js` | El dibujo 3D y la caminata |
 | `app.js` | Música, ritmo, link y grabación |
-| `camino.jpg` | El fondo: la carretera y el amanecer |
+| `cielo.jpg` | El cielo del amanecer |
+| `paisaje.png` | Árboles y seto: cada pixel es una letra |
 | `letra.woff2` | Letra JetBrains Mono (licencia SIL OFL 1.1) |

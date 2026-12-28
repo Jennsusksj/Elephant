@@ -11,7 +11,7 @@ const canciones = [...C.canciones], fondos = [...C.fondos];
 
 try { await Promise.race([document.fonts.load('700 40px Letra'), new Promise(r => setTimeout(r, 2500))]); } catch {}
 let esc; try { esc = crearEscena($('cv')); } catch (e) { console.error(e); }
-if (!esc) { aviso('Este navegador no puede dibujar la escena (necesita WebGL 2). Prueba con Chrome o Safari actualizado.', 1e9); const nada = () => {}; esc = {tam: nada, personas: nada, texto: nada, fondo: nada, pinta: nada}; } // la música sigue
+if (!esc) { aviso('Este navegador no puede dibujar la escena (necesita WebGL 2). Prueba con Chrome o Safari actualizado.', 1e9); const nada = () => {}; esc = {paisaje: nada, tam: nada, personas: nada, texto: nada, fondo: nada, pinta: nada}; } // la música sigue
 
 // ---------- música
 let ctx, sal, dest, audio, yt, ytListo, sonando = false, anc = {t: 0, b: 0}, sig = 0, ruido, curva; const libre = performance.now();
@@ -39,7 +39,8 @@ function seg() { // segundos dentro de la canción
   return (performance.now() - libre) / 1000;
 }
 const tums = () => E.cancion.ritmo != null && sonando ? anc.b + (ctx.currentTime - (ctx.outputLatency || 0) - anc.t) * E.bpm / 60 : seg() * E.bpm / 60 + E.fase;
-function boton() { $('play').textContent = sonando ? 'Pausar' : 'Poner música'; }
+let primera = true; // la primera vez que suena, todo se arma desde cero
+function boton() { if (sonando && primera) { primera = false; tF = performance.now(); } $('play').textContent = sonando ? 'Pausar' : 'Poner música'; }
 function cargaYT() { return ytListo ||= new Promise((ok, no) => { const s = document.createElement('script'); window.onYouTubeIframeAPIReady = ok; s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytListo = null; no(); }; document.head.append(s); setTimeout(no, 9000); }); }
 async function preparaYT() {
   const c = E.cancion; $('yt').hidden = false; $('yt').innerHTML = '<div id="ytp"></div>'; yt = null;
@@ -75,16 +76,16 @@ function ponCancion(c, o = {}) { const s = sonando; calla(); if (yt?.destroy) { 
 function pinta() {
   opc('fondos', fondos.map(f => [f, f.nombre]), E.fondo, ponFondo);
   opc('paso', [1, 2, 3, 4].map(n => [n, n + ' tum']), E.paso, n => { E.paso = n; pinta(); });
-  opc('estilo', [['cambia', 'De noche a pixeles'], ['letras', 'En pixeles'], ['real', 'Real']], E.estilo, v => { E.estilo = v; tF = performance.now(); pinta(); });
+  opc('estilo', [['cambia', 'Se va armando'], ['letras', 'Ya armado']], E.estilo, v => { E.estilo = v; tF = performance.now(); pinta(); });
   $('elef').setAttribute('aria-pressed', E.elefante); $('bpm').value = E.bpm; $('bpmo').textContent = Math.round(E.bpm) + ' por minuto';
   const loc = E.fondo?.local && 'tu fondo';
   $('nota').textContent = loc ? `Ojo: ${loc} solo está en este celular y no viaja con el link. Súbelo a GitHub y agrégalo en config.js, o graba el video.` : 'El link guarda todo lo que elegiste. Quien lo abra toca “Poner música” y listo.';
-  esc.personas(E.p1, E.p2); esc.texto(E.titulo, E.detalle);
+  esc.personas(E.p1, E.p2); esc.texto(E.titulo, E.detalle, ...(I.sello || []));
 }
 $('gente').innerHTML = ['p1', 'p2'].map((p, i) => `<div>Persona ${i + 1}</div><div class="col">${['Camisa', 'Pantalón', 'Pelo', 'Piel'].map((n, j) => `<label>${n}<input type="color" id="${p}c${j}"></label>`).join('')}</div><div class="f" style="margin-bottom:16px">${['Pelo largo', 'Barba', 'Gafas'].map((n, j) => `<button class="o" id="${p}x${j + 4}">${n}</button>`).join('')}</div>`).join('');
 for (const p of ['p1', 'p2']) { for (let j = 0; j < 4; j++) { const e = $(p + 'c' + j); e.value = E[p][j]; e.oninput = () => { E[p][j] = e.value; esc.personas(E.p1, E.p2); }; } for (const j of [4, 5, 6]) { const b = $(p + 'x' + j), f = () => b.setAttribute('aria-pressed', !!E[p][j]); f(); b.onclick = () => { E[p][j] = E[p][j] ? 0 : 1; f(); esc.personas(E.p1, E.p2); }; } }
 $('titulo').value = E.titulo; $('detalle').value = E.detalle; for (const k of ['titulo', 'detalle']) $(k).oninput = () => { E[k] = $(k).value; esc.texto(E.titulo, E.detalle); };
-$('elef').onclick = () => { E.elefante = !E.elefante; tEl = performance.now(); pinta(); };
+$('elef').onclick = () => { E.elefante = !E.elefante; pinta(); };
 $('bpm').oninput = () => cambiaBpm(+$('bpm').value);
 function cambiaBpm(v) { const b = tums(); if (E.cancion.ritmo != null && sonando) { anc = {t: anc.t + (sig - anc.b) * 60 / E.bpm, b: sig}; E.bpm = v; } else { E.bpm = v; E.fase += b - tums(); } $('bpmo').textContent = Math.round(v) + ' por minuto'; $('bpm').value = v; }
 let taps = []; $('tap').onclick = () => {
@@ -105,23 +106,26 @@ $('link').onclick = async () => { const u = enlace(); try { await navigator.clip
 let grab = null; $('graba').onclick = async () => {
   if (grab) return grab.stop(); const cv = $('cv'); if (!cv.captureStream || !window.MediaRecorder) return aviso('Este navegador no puede grabar. Usa la grabación de pantalla del celular.');
   const tipo = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); const conA = !E.cancion.youtube; if (conA && !sonando) await suena();
-  const s = cv.captureStream(30); if (conA && dest) dest.stream.getAudioTracks().forEach(t => s.addTrack(t)); const pz = []; tF = tEl = performance.now(); grab = new MediaRecorder(s, {mimeType: tipo, videoBitsPerSecond: 9e6});
+  const s = cv.captureStream(30); if (conA && dest) dest.stream.getAudioTracks().forEach(t => s.addTrack(t)); const pz = []; tF = performance.now(); grab = new MediaRecorder(s, {mimeType: tipo, videoBitsPerSecond: 9e6});
   grab.ondataavailable = e => e.data.size && pz.push(e.data); const fin = setTimeout(() => grab?.stop(), 20000);
   grab.onstop = () => { clearTimeout(fin); grab = null; $('graba').textContent = 'Grabar video de 20 s'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(pz, {type: tipo})); a.download = 'caminata.' + (tipo.includes('mp4') ? 'mp4' : 'webm'); a.click(); aviso(conA ? 'Video listo.' : 'Video listo, sin sonido: el audio de YouTube no se puede grabar. Ponle la canción al subirlo a Instagram o TikTok.', 9000); };
   grab.start(500); $('graba').textContent = 'Parar y guardar'; cierra(); aviso('Grabando 20 segundos…'); };
 
 // ---------- cada cuadro
-let tEl = performance.now(), vis = 0;
+{ const im = new Image(); im.onload = () => esc.paisaje(im); im.src = 'paisaje.png'; }
 function cuadro() {
   const n = performance.now(), m = $('marco'), dp = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, 1920 / (m.clientHeight * dp), 1920 / (m.clientWidth * dp)); if (!grab && m.clientWidth) esc.tam(Math.round(m.clientWidth * dp * k) & ~1, Math.round(m.clientHeight * dp * k) & ~1);
   if (med && medV && med.readyState > 1) { if (med.paused) med.play().catch(() => {}); esc.fondo(med, med.videoWidth, med.videoHeight, E.fondo.horizonte); }
-  const s = (n - tF) / 1000, r = (a, b) => Math.min(1, Math.max(0, (s - a) / (b - a))); let e1 = 0, e2 = 0;
-  if (med) { if (E.estilo === 'cambia') { e1 = r(6, 10); } else { e1 = r(0, 1.6); e2 = E.estilo === 'real' ? r(0, 1.6) : 0; } }
-  const ver = E.elefante ? Math.min(1, (n - tEl) / 1000 / 5 - .12) : -1; let B = Math.max(0, tums() + 2400);
-  if (window.PRUEBA) ({B, e1, e2} = {B, e1, e2, ...window.PRUEBA}); esc.pinta({B, k: E.paso, t: n / 1000, e1, e2, ver: window.PRUEBA?.ver ?? ver}); requestAnimationFrame(cuadro);
+  if (E.estilo === 'cambia' && (n - tF) / 1000 > 100) tF = n;                                    // al final las letras se sueltan y vuelve a empezar
+  const s = E.estilo === 'cambia' ? (n - tF) / 1000 : 60, r = (a, b) => Math.min(1, Math.max(0, (s - a) / (b - a))), ease = x => x * x * (3 - 2 * x);
+  const arma = {w1: s < 2.2 ? r(.3, 2.2) : 2, lejos: s < 3.6 ? -4 + 44 * r(.2, 3.6) ** 2 : 1e6, alto: s < 6 ? -.1 + 2.3 * r(2, 5.6) : 9, crece: s < 13 ? 1.75 * ease(r(4.5, 12.5)) : 3,
+    e1: med ? r(9, 17) : 0, e2: 0, ver: E.elefante ? r(15, 22) * 1.13 - .13 : -1, w2: s < 9 ? r(6.5, 8.5) : 2, fin: r(95, 98.5) * 1.01};
+  if (arma.fin) arma.ver = Math.min(arma.ver, 1 - arma.fin * 1.2);
+  let B = Math.max(0, tums() + 2400);
+  esc.pinta({B, k: E.paso, t: n / 1000, ...arma, ...window.PRUEBA}); requestAnimationFrame(cuadro);
 }
 {  const busca = (l, id, d) => l.find(x => x.id === id) || l.find(x => x.id === d) || l[0], o = {}; if (q.has('b')) o.bpm = num(q.get('b'), 50, 170, 84); if (q.has('k')) o.paso = Math.round(num(q.get('k'), 1, 4, 2)); if (q.has('f')) o.fase = num(q.get('f'), 0, 24, 0);
   ponCancion(busca(canciones, q.get('c'), I.cancion), o); ponFondo(busca(fondos, q.get('o'), I.fondo)); }
 addEventListener('visibilitychange', () => document.hidden && E.cancion.ritmo != null && sonando && calla());
-window.APP = {E, tums, enlace, suena, get sonando() { return sonando; }}; requestAnimationFrame(cuadro);
+window.APP = {t0: () => tF, E, tums, enlace, suena, get sonando() { return sonando; }}; requestAnimationFrame(cuadro);
 })();
