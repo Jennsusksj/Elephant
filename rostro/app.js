@@ -4,7 +4,7 @@ const CANCIONES = [
   {nombre: 'Every Christmas', apple: 'https://music.apple.com/co/album/every-christmas-ocean/6852820293?i=6852820294'},
 ];
 const BPM = 76;   // pulso suave mientras no hay un audio propio
-const ARMA = 3, LLORA = 2.6, DERRITE = 6, DURA = 19;   // segundos: cuánto tarda en armarse, cuándo empieza a llorar, cuándo a derretirse y cuánto tarda
+const ARMA = 3, PINTA = 3.2, PASADA = 1.9, PASADAS = 9;   // segundos: cuánto tarda en armarse, cuándo entra la brocha, cuánto dura cada pasada y cuántas son
 (async () => {
 const $ = id => document.getElementById(id); let tA; const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(tA); tA = setTimeout(() => $('aviso').hidden = true, 6000); };
 try { await Promise.race([document.fonts.load('700 40px Letra'), new Promise(r => setTimeout(r, 2500))]); } catch {}
@@ -48,12 +48,13 @@ cv.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }); cv
 $('baja').onclick = () => {
   const tipo = window.MediaRecorder && cv.captureStream && ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!tipo) return aviso('Este navegador no puede grabar. Usa la grabación de pantalla.');
   $('barra').hidden = true; es.tam(1080, 1920); const pz = [], s = cv.captureStream(30), g = grab = new MediaRecorder(s, {mimeType: tipo, videoBitsPerSecond: 10e6}), i = t0 = performance.now(); let bien = false; g.ondataavailable = e => e.data.size && pz.push(e.data);
-  const fin = () => { $('rec').hidden = true; $('barra').hidden = false; }, cta = () => { const q = Math.ceil(29 - (performance.now() - i) / 1000); if (q <= 0) { bien = true; g.stop(); } else $('rect').textContent = `Preparando el video… ${q} s`; }, rj = setInterval(cta, 250);
+  const fin = () => { $('rec').hidden = true; $('barra').hidden = false; }, cta = () => { const q = Math.ceil(23 - (performance.now() - i) / 1000); if (q <= 0) { bien = true; g.stop(); } else $('rect').textContent = `Preparando el video… ${q} s`; }, rj = setInterval(cta, 250);
   g.onstop = () => { clearInterval(rj); s.getTracks().forEach(t => t.stop()); grab = null; if (!bien) return fin(); const f = new File(pz, 'rostro.' + (tipo.includes('mp4') ? 'mp4' : 'webm'), {type: tipo.split(';')[0]}); $('rect').textContent = 'Tu video está listo, sin música.'; $('recn').textContent = 'Cerrar'; $('recs').hidden = false;
     $('recs').onclick = async () => { if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [f]})) { try { await navigator.share({files: [f]}); return fin(); } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); fin(); }; };
   $('recs').hidden = true; $('recn').textContent = 'Cancelar'; $('recn').onclick = () => grab ? grab.stop() : fin(); $('rec').hidden = false; g.start(500); cta(); };
 // ---------- cada cuadro
 let tv = 0, nv = 0, sv = 0; const sua = x => (x = Math.min(1, Math.max(0, x)), x * x * (3 - 2 * x));
+const brocha = x => x <= 0 ? 0 : Math.min(1, (Math.floor(x) + sua((x % 1) * 1.35)) / PASADAS);   // pasadas de brocha, con una pausa entre una y otra
 (function cuadro() {
   const n = performance.now(), dt = n - tv; if (tv && dt < 400) { sv += dt; if (++nv === 60) { if (sv / nv > 26 && cal > .45 && !grab) cal *= .82; sv = nv = 0; } } tv = n;
   const w = innerWidth, h = cv.parentElement.clientHeight, dp = Math.min(devicePixelRatio || 1, 3) * cal, k = Math.min(1, 2600 / (h * dp), 2200 / (w * dp)); if (!grab) es.tam(Math.round(w * dp * k) & ~1, Math.round(h * dp * k) & ~1);
@@ -61,7 +62,7 @@ let tv = 0, nv = 0, sv = 0; const sua = x => (x = Math.min(1, Math.max(0, x)), x
   if (suena()) { an.getByteFrequencyData(dat); let s = 0; for (let i = 1; i < 6; i++) s += dat[i] / 255 / 5; prom += (s - prom) * .03; g = Math.min(1, Math.max(0, (s - prom) * 5)); } else g = Math.exp(-((t * BPM / 60) % 1) * 5) * .7;
   golpe = Math.max(g, golpe * .86);
   // el rostro aparece una sola vez: se arma desde una esquina (0 a ARMA), llora, y desde los ojos se va derritiendo y yendo hacia atrás hasta quedar solo las letras
-  es.pinta({t, golpe, arma: t < ARMA ? 1.35 * t / ARMA : 9, sale: sua((t - 1.5) / 2) * (1 - sua((t - DERRITE - 1) / 4)), fin: 0, otra: 0, tinta, llora: Math.max(0, (t - LLORA) / 5), derrite: Math.min(1, Math.max(0, (t - DERRITE) / DURA)), ...window.PRUEBA}); requestAnimationFrame(cuadro);
+  es.pinta({t, golpe, arma: t < ARMA ? 1.35 * t / ARMA : 9, sale: sua((t - 1.5) / 2) * (1 - sua((t - PINTA - 1) / 4)), fin: 0, otra: 0, tinta, brocha: brocha((t - PINTA) / PASADA), derrite: 0, ...window.PRUEBA}); requestAnimationFrame(cuadro);
 })();
 window.APP = {t0: () => t0};
 })();
