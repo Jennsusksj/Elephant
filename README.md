@@ -1,6 +1,6 @@
 # Elephant
 
-Dos personas hechas de letras caminan despacio, de la mano, al ritmo de la canción que elijas. Sirve como invitación: eliges canción, fondo, colores y texto, y mandas el link.
+Dos personas hechas de letras caminan despacio, viviendo la música, al ritmo de "Elephant" de Tame Impala. Sirve como invitación: eliges fondo, colores y texto, y mandas el link.
 
 Página: https://jennsusksj.github.io/Elephant/
 
@@ -16,26 +16,19 @@ Hecho por [@Jennsusksj](https://github.com/Jennsusksj).
 
 Abre la página, toca **Personalizar**, elige todo y toca **Copiar link**. El link guarda lo que elegiste.
 
-## Agregar canciones y fondos
+## Cambiar la canción, el fondo o las personas
 
-Todo está en `config.js`. Sube el archivo al repositorio y agrega una línea:
+Todo está en `config.js`:
 
-```js
-{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },                          // fondo
-{ id: 'mia', nombre: 'Mi canción', archivo: 'mi-cancion.mp3', bpm: 100, paso: 2 }, // canción
-{ id: 'otra', nombre: 'Otra', youtube: 'CÓDIGO_DEL_VIDEO', bpm: 100, paso: 2 },    // YouTube
-```
-
-- `bpm`: qué tan rápido va el "tum". Si no lo sabes, usa el botón "Toca aquí en cada tum".
-- `paso`: cada cuántos tum pisan. Más grande, más despacio.
-
-No subas canciones comerciales como archivo: el repositorio es público y tienen derechos de autor. Para esas usa `youtube`, que las reproduce desde el video oficial.
+- **Canción:** `youtube` es el código del video, `bpm` qué tan rápido va el "tum" y `paso` cada cuántos tum pisan. La música suena desde el video oficial de YouTube.
+- **Fondo:** sube el archivo al repositorio y agrega una línea como `{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },`.
+- **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
 ## Archivos
 
 | Archivo | Qué es |
 |---|---|
-| `config.js` | Canciones, fondos y valores iniciales |
+| `config.js` | Canción, fondos, personas y valores iniciales |
 | `index.html` | La página y el menú |
 | `escena.js` | El dibujo 3D y la caminata |
 | `app.js` | Música, ritmo, link y grabación |

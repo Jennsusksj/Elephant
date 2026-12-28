@@ -5,13 +5,13 @@ let tAv; const aviso = (t, ms = 5000) => { $('aviso').textContent = t; $('aviso'
 const hexOk = h => /^#[0-9a-f]{6}$/i.test(h), num = (v, a, b, d) => { v = parseFloat(v); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
 
 // ---------- estado: lo del link manda; si no, config.js
-const I = C.inicio, pers = (s, d) => { const a = (s || '').split('-'); return a.length === 5 && a.slice(0, 4).every(h => hexOk('#' + h)) ? [...a.slice(0, 4).map(h => '#' + h), +a[4] ? 1 : 0] : [...d]; };
+const I = C.inicio, pers = (s, d) => { const a = (s || '').split('-'); return a.length >= 5 && a.slice(0, 4).every(h => hexOk('#' + h)) ? [...a.slice(0, 4).map(h => '#' + h), ...[4, 5, 6].map(i => +a[i] ? 1 : 0)] : [...d]; };
 const E = {cancion: null, fondo: null, estilo: q.get('v') || I.estilo, elefante: q.has('e') ? q.get('e') === '1' : I.elefante, titulo: q.get('t') ?? I.titulo, detalle: q.get('d') ?? I.detalle, p1: pers(q.get('p1'), I.p1), p2: pers(q.get('p2'), I.p2), bpm: 84, paso: 2, fase: 0};
 const canciones = [...C.canciones], fondos = [...C.fondos];
 
 try { await Promise.race([document.fonts.load('700 40px Letra'), new Promise(r => setTimeout(r, 2500))]); } catch {}
 let esc; try { esc = crearEscena($('cv')); } catch (e) { console.error(e); }
-if (!esc) return aviso('Este navegador no puede dibujar la escena (necesita WebGL 2). Prueba con Chrome o Safari actualizado.', 1e9);
+if (!esc) { aviso('Este navegador no puede dibujar la escena (necesita WebGL 2). Prueba con Chrome o Safari actualizado.', 1e9); const nada = () => {}; esc = {tam: nada, personas: nada, texto: nada, fondo: nada, pinta: nada}; } // la música sigue
 
 // ---------- música
 let ctx, sal, dest, audio, yt, ytListo, sonando = false, anc = {t: 0, b: 0}, sig = 0, ruido, curva; const libre = performance.now();
@@ -43,11 +43,11 @@ function boton() { $('play').textContent = sonando ? 'Pausar' : 'Poner música';
 function cargaYT() { return ytListo ||= new Promise((ok, no) => { const s = document.createElement('script'); window.onYouTubeIframeAPIReady = ok; s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytListo = null; no(); }; document.head.append(s); setTimeout(no, 9000); }); }
 async function preparaYT() {
   const c = E.cancion; $('yt').hidden = false; $('yt').innerHTML = '<div id="ytp"></div>'; yt = null;
-  try { await cargaYT(); } catch { if (E.cancion === c) { $('yt').hidden = true; aviso('YouTube no cargó aquí. En tu página de GitHub sí funciona; mientras tanto prueba otro ritmo o un audio tuyo.', 8000); } return; }
+  try { await cargaYT(); } catch { if (E.cancion === c) { $('yt').hidden = true; aviso('YouTube no cargó aquí. Revisa tu internet y vuelve a abrir la página.', 8000); } return; }
   if (E.cancion !== c) return;
   yt = new YT.Player('ytp', {height: 200, width: '100%', videoId: c.youtube, playerVars: {playsinline: 1, rel: 0}, events: {
     onStateChange: e => { if (E.cancion !== c) return; sonando = e.data === 1; ytT = yt.getCurrentTime(); ytP = performance.now() / 1000; boton(); },
-    onError: () => aviso('Ese video no deja reproducirse fuera de YouTube. Prueba con otro link de la misma canción.', 8000)}});
+    onError: () => aviso('Ese video no deja reproducirse fuera de YouTube. Cambia el código de YouTube en config.js.', 8000)}});
 }
 function calla() { sonando = false; if (grupo) { try { grupo.gain.setTargetAtTime(0, ctx.currentTime, .03); } catch {} } audio?.pause(); if (yt?.pauseVideo) yt.pauseVideo(); boton(); }
 async function suena() {
@@ -57,15 +57,6 @@ async function suena() {
     try { await audio.play(); } catch { return aviso('No pude abrir ese audio. Prueba con un .mp3 o .m4a.'); } sonando = true; }
   else { await r; if (E.cancion !== c) return; grupo = ctx.createGain(); grupo.connect(sal); const b = Math.ceil(tums()); anc = {t: ctx.currentTime + .08, b}; sig = b; sonando = true; }
   boton();
-}
-async function mide(blob) { // calcula el tum de un audio propio
-  motor(); const b = await ctx.decodeAudioData(await blob.arrayBuffer()), d = b.getChannelData(0), H = Math.round(b.sampleRate / 100), n = Math.min(6000, Math.floor(d.length / H)), e = new Float32Array(n); let y = 0, a = 1 - Math.exp(-2 * Math.PI * 180 / b.sampleRate), pr = 0;
-  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < H; j++) { y += a * (d[i * H + j] - y); s += y * y; } s = Math.log(1e-6 + s / H); e[i] = i ? Math.max(0, s - pr) : 0; pr = s; }
-  const m = e.reduce((x, y) => x + y, 0) / n; for (let i = 0; i < n; i++) e[i] -= m;
-  let mej = [-1e9, 84, 0]; const ac = L => { let s = 0, k = Math.floor(L), f = L - k; for (let i = 0; i + k + 1 < n; i++) s += e[i] * (e[i + k] * (1 - f) + e[i + k + 1] * f); return s; };
-  for (let bpm = 60; bpm <= 160; bpm += .25) { const L = 6000 / bpm, s = (ac(L) + .5 * ac(2 * L)) * Math.exp(-.5 * (Math.log2(bpm / 105) / .7) ** 2); if (s > mej[0]) mej = [s, bpm, 0]; }
-  const L = 6000 / mej[1]; let fa = [-1e9, 0]; for (let o = 0; o < L; o++) { let s = 0; for (let x = o; x < n; x += L) s += e[Math.round(x)] || 0; if (s > fa[0]) fa = [s, o]; }
-  return {bpm: mej[1], fase: -(fa[1] / L)};
 }
 
 // ---------- fondo
@@ -82,16 +73,16 @@ function ponFondo(f) {
 const opc = (caja, lista, act, elige) => { $(caja).replaceChildren(...lista.map(([v, n]) => { const b = document.createElement('button'); b.className = 'o'; b.textContent = n; b.setAttribute('aria-pressed', v === act); b.onclick = () => elige(v); return b; })); };
 function ponCancion(c, o = {}) { const s = sonando; calla(); if (yt?.destroy) { try { yt.destroy(); } catch {} } yt = null; $('yt').hidden = true; E.cancion = c; c.url ||= c.archivo; E.bpm = o.bpm ?? c.bpm; E.paso = o.paso ?? c.paso; E.fase = o.fase ?? c.fase ?? 0; if (c.youtube) preparaYT(); else if (s) suena(); pinta(); }
 function pinta() {
-  opc('canciones', canciones.map(c => [c, c.nombre]), E.cancion, c => ponCancion(c)); opc('fondos', fondos.map(f => [f, f.nombre]), E.fondo, ponFondo);
+  opc('fondos', fondos.map(f => [f, f.nombre]), E.fondo, ponFondo);
   opc('paso', [1, 2, 3, 4].map(n => [n, n + ' tum']), E.paso, n => { E.paso = n; pinta(); });
-  opc('estilo', [['cambia', 'De noche a real'], ['letras', 'En letras'], ['real', 'Real']], E.estilo, v => { E.estilo = v; tF = performance.now(); pinta(); });
+  opc('estilo', [['cambia', 'De noche a pixeles'], ['letras', 'En pixeles'], ['real', 'Real']], E.estilo, v => { E.estilo = v; tF = performance.now(); pinta(); });
   $('elef').setAttribute('aria-pressed', E.elefante); $('bpm').value = E.bpm; $('bpmo').textContent = Math.round(E.bpm) + ' por minuto';
-  const loc = [E.cancion?.local && 'tu audio', E.fondo?.local && 'tu fondo'].filter(Boolean).join(' y ');
+  const loc = E.fondo?.local && 'tu fondo';
   $('nota').textContent = loc ? `Ojo: ${loc} solo está en este celular y no viaja con el link. Súbelo a GitHub y agrégalo en config.js, o graba el video.` : 'El link guarda todo lo que elegiste. Quien lo abra toca “Poner música” y listo.';
   esc.personas(E.p1, E.p2); esc.texto(E.titulo, E.detalle);
 }
-$('gente').innerHTML = ['p1', 'p2'].map((p, i) => `<div>Persona ${i + 1}</div><div class="col">${['Camisa', 'Pantalón', 'Pelo', 'Piel'].map((n, j) => `<label>${n}<input type="color" id="${p}c${j}"></label>`).join('')}</div><div class="f" style="margin-bottom:16px"><button class="o" id="${p}l">Pelo largo</button></div>`).join('');
-for (const p of ['p1', 'p2']) { for (let j = 0; j < 4; j++) { const e = $(p + 'c' + j); e.value = E[p][j]; e.oninput = () => { E[p][j] = e.value; esc.personas(E.p1, E.p2); }; } const b = $(p + 'l'), f = () => b.setAttribute('aria-pressed', !!E[p][4]); f(); b.onclick = () => { E[p][4] = E[p][4] ? 0 : 1; f(); esc.personas(E.p1, E.p2); }; }
+$('gente').innerHTML = ['p1', 'p2'].map((p, i) => `<div>Persona ${i + 1}</div><div class="col">${['Camisa', 'Pantalón', 'Pelo', 'Piel'].map((n, j) => `<label>${n}<input type="color" id="${p}c${j}"></label>`).join('')}</div><div class="f" style="margin-bottom:16px">${['Pelo largo', 'Barba', 'Gafas'].map((n, j) => `<button class="o" id="${p}x${j + 4}">${n}</button>`).join('')}</div>`).join('');
+for (const p of ['p1', 'p2']) { for (let j = 0; j < 4; j++) { const e = $(p + 'c' + j); e.value = E[p][j]; e.oninput = () => { E[p][j] = e.value; esc.personas(E.p1, E.p2); }; } for (const j of [4, 5, 6]) { const b = $(p + 'x' + j), f = () => b.setAttribute('aria-pressed', !!E[p][j]); f(); b.onclick = () => { E[p][j] = E[p][j] ? 0 : 1; f(); esc.personas(E.p1, E.p2); }; } }
 $('titulo').value = E.titulo; $('detalle').value = E.detalle; for (const k of ['titulo', 'detalle']) $(k).oninput = () => { E[k] = $(k).value; esc.texto(E.titulo, E.detalle); };
 $('elef').onclick = () => { E.elefante = !E.elefante; tEl = performance.now(); pinta(); };
 $('bpm').oninput = () => cambiaBpm(+$('bpm').value);
@@ -100,16 +91,13 @@ let taps = []; $('tap').onclick = () => {
   const n = performance.now(); if (taps.length && n - taps.at(-1) > 2200) taps = []; taps.push(n); taps = taps.slice(-9);
   if (taps.length < 4) { $('tap').textContent = `Sigue: ${4 - taps.length} más`; return; }
   const v = Math.min(170, Math.max(50, 60000 * (taps.length - 1) / (n - taps[0]))); cambiaBpm(v); if (!(E.cancion.ritmo != null && sonando)) { const b = tums(); E.fase += Math.round(b) - b; } $('tap').textContent = `¡Eso! ${Math.round(v)} por minuto`; };
-$('fAudio').onchange = async e => { const f = e.target.files[0]; if (!f) return; const c = {id: '', nombre: f.name, url: URL.createObjectURL(f), bpm: 84, paso: 2, local: 1}; canciones.push(c); motor(); ponCancion(c); suena(); aviso('Buscando el tum de tu canción…');
-  try { const m = await mide(f); c.bpm = m.bpm; c.fase = m.fase; c.paso = m.bpm > 110 ? 3 : 2; if (E.cancion === c) { E.bpm = c.bpm; E.fase = c.fase; E.paso = c.paso; pinta(); aviso(`Le calculé ${Math.round(m.bpm)} por minuto. Si no cuadra, toca el botón en cada “tum”.`); } } catch { aviso('No pude calcular el ritmo. Toca el botón en cada “tum”.'); } };
-$('ytl').onchange = () => { const m = $('ytl').value.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/); if (!m) return $('ytl').value && aviso('No reconozco ese link de YouTube.'); const c = {id: 'yt', nombre: 'Mi canción de YouTube', youtube: m[1], bpm: 100, paso: 2}; const i = canciones.findIndex(x => x.id === 'yt'); i < 0 ? canciones.push(c) : canciones[i] = c; ponCancion(c); aviso('Dale play y toca el botón en cada “tum” para que caminen al ritmo.', 7000); };
 $('fFondo').onchange = e => { const f = e.target.files[0]; if (!f) return; const x = {id: '', nombre: f.name, url: URL.createObjectURL(f), video: f.type.startsWith('video'), local: 1}; fondos.push(x); ponFondo(x); };
 $('play').onclick = () => sonando ? calla() : suena(); $('abre').onclick = () => { $('hoja').hidden = false; $('barra').hidden = true; $('cierra').focus(); }; const cierra = () => { $('hoja').hidden = true; $('barra').hidden = false; $('abre').focus(); }; $('cierra').onclick = cierra;
 addEventListener('keydown', e => e.key === 'Escape' && !$('hoja').hidden && cierra());
 let quieto; const mueve = () => { $('barra').classList.remove('quieta'); clearTimeout(quieto); quieto = setTimeout(() => sonando && !grab && $('barra').classList.add('quieta'), 3500); }; addEventListener('pointerdown', mueve); addEventListener('pointermove', mueve); addEventListener('click', mueve);
 $('firma').append('Hecho por '); { const a = document.createElement('a'); a.href = 'https://github.com/' + C.autor; a.textContent = '@' + C.autor; $('firma').append(a); }
 
-function enlace() { const p = new URLSearchParams(), c = E.cancion; if (c.youtube && c.id === 'yt') p.set('yt', c.youtube); else if (c.id) p.set('c', c.id); p.set('b', E.bpm.toFixed(2)); p.set('k', E.paso); p.set('f', (((E.fase % 24) + 24) % 24).toFixed(2)); if (E.fondo.id) p.set('o', E.fondo.id); p.set('v', E.estilo); p.set('e', E.elefante ? 1 : 0);
+function enlace() { const p = new URLSearchParams(), c = E.cancion; if (c.id) p.set('c', c.id); p.set('b', E.bpm.toFixed(2)); p.set('k', E.paso); p.set('f', (((E.fase % 24) + 24) % 24).toFixed(2)); if (E.fondo.id) p.set('o', E.fondo.id); p.set('v', E.estilo); p.set('e', E.elefante ? 1 : 0);
   if (E.titulo) p.set('t', E.titulo); if (E.detalle) p.set('d', E.detalle); for (const k of ['p1', 'p2']) p.set(k, E[k].map(x => String(x).replace('#', '')).join('-')); return location.origin + location.pathname + '?' + p; }
 $('link').onclick = async () => { const u = enlace(); try { await navigator.clipboard.writeText(u); aviso('Link copiado. Pégalo en WhatsApp.'); } catch { aviso(u, 20000); } };
 
@@ -128,13 +116,12 @@ function cuadro() {
   const n = performance.now(), m = $('marco'), dp = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, 1920 / (m.clientHeight * dp), 1920 / (m.clientWidth * dp)); if (!grab && m.clientWidth) esc.tam(Math.round(m.clientWidth * dp * k) & ~1, Math.round(m.clientHeight * dp * k) & ~1);
   if (med && medV && med.readyState > 1) { if (med.paused) med.play().catch(() => {}); esc.fondo(med, med.videoWidth, med.videoHeight); }
   const s = (n - tF) / 1000, r = (a, b) => Math.min(1, Math.max(0, (s - a) / (b - a))); let e1 = 0, e2 = 0;
-  if (med) { if (E.estilo === 'cambia') { e1 = r(6, 10); e2 = r(12, 15.5); } else { e1 = r(0, 1.6); e2 = E.estilo === 'real' ? r(0, 1.6) : 0; } }
+  if (med) { if (E.estilo === 'cambia') { e1 = r(6, 10); } else { e1 = r(0, 1.6); e2 = E.estilo === 'real' ? r(0, 1.6) : 0; } }
   const ver = E.elefante ? Math.min(1, (n - tEl) / 1000 / 5 - .12) : -1; let B = Math.max(0, tums() + 2400);
   if (window.PRUEBA) ({B, e1, e2} = {B, e1, e2, ...window.PRUEBA}); esc.pinta({B, k: E.paso, t: n / 1000, e1, e2, ver: window.PRUEBA?.ver ?? ver}); requestAnimationFrame(cuadro);
 }
-{ const y = q.get('yt'); if (y && /^[\w-]{11}$/.test(y)) canciones.push({id: 'yt', nombre: 'Canción de la invitación', youtube: y, bpm: 100, paso: 2});
-  const busca = (l, id, d) => l.find(x => x.id === id) || l.find(x => x.id === d) || l[0], o = {}; if (q.has('b')) o.bpm = num(q.get('b'), 50, 170, 84); if (q.has('k')) o.paso = Math.round(num(q.get('k'), 1, 4, 2)); if (q.has('f')) o.fase = num(q.get('f'), 0, 24, 0);
-  ponCancion(busca(canciones, y ? 'yt' : q.get('c'), I.cancion), o); ponFondo(busca(fondos, q.get('o'), I.fondo)); }
+{  const busca = (l, id, d) => l.find(x => x.id === id) || l.find(x => x.id === d) || l[0], o = {}; if (q.has('b')) o.bpm = num(q.get('b'), 50, 170, 84); if (q.has('k')) o.paso = Math.round(num(q.get('k'), 1, 4, 2)); if (q.has('f')) o.fase = num(q.get('f'), 0, 24, 0);
+  ponCancion(busca(canciones, q.get('c'), I.cancion), o); ponFondo(busca(fondos, q.get('o'), I.fondo)); }
 addEventListener('visibilitychange', () => document.hidden && E.cancion.ritmo != null && sonando && calla());
-window.APP = {E, tums, mide, enlace, suena, get sonando() { return sonando; }}; requestAnimationFrame(cuadro);
+window.APP = {E, tums, enlace, suena, get sonando() { return sonando; }}; requestAnimationFrame(cuadro);
 })();

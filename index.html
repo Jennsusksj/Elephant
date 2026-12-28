@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Caminata de letras</title>
-<meta name="claude:search" content="Escena musical interactiva: dos personas hechas de letras caminan despacio, al ritmo de la canción que se elija, bajo un cielo con un elefante de neón. Se cambian canción, velocidad, fondo, colores y texto, y se comparte como invitación animada.">
+<meta name="claude:search" content="Escena musical interactiva: dos personas hechas de letras caminan despacio, al ritmo de una canción, bajo un cielo con un elefante de neón. Se cambian velocidad, fondo, colores y texto, y se comparte como invitación animada.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta property="og:title" content="Caminata"><meta name="theme-color" content="#160a26">
 <style>
@@ -30,12 +30,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sol);margin:0}output
 #aviso{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;margin:auto;max-width:480px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);z-index:3;font-size:15px}
 #firma{font-size:13px;padding-top:6px}a{color:var(--sol)}
 </style></head><body>
-<div id="marco"><canvas id="cv" role="img" aria-label="Dos personas hechas de letras caminan despacio, de la mano"></canvas>
+<div id="marco"><canvas id="cv" role="img" aria-label="Dos personas hechas de letras caminan despacio, viviendo la música"></canvas>
 <div id="barra"><button class="b fuerte" id="play">Poner música</button><button class="b" id="abre">Personalizar</button></div>
 <div id="hoja" hidden role="dialog" aria-label="Personalizar"><header><h1>Personalizar</h1><button class="b" id="cierra">Listo</button></header><div id="cont">
-<section><h2>Canción</h2><div class="f" id="canciones"></div>
-<div class="f" style="margin-top:8px"><label class="o">Usar un audio de mi celular<input type="file" id="fAudio" accept="audio/*,video/mp4,.mp3,.m4a,.wav"></label></div>
-<label class="t" for="ytl">O pega un link de YouTube<input id="ytl" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label></section>
 <section><h2>Ritmo</h2><button class="b fuerte" id="tap">Toca aquí en cada “tum”</button>
 <label for="bpm" class="f" style="justify-content:space-between">Velocidad del tum <output id="bpmo"></output></label><input type="range" id="bpm" min="50" max="170" step="1">
 <div class="f" style="justify-content:space-between;margin:6px 0">Dan un paso cada…</div><div class="f" id="paso"></div></section>

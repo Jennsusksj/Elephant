@@ -40,8 +40,8 @@ function anillos(out, hueso, prof, col, w, {cu = .036, cv = .044, c = [0, 0, 0]}
     for (let j = 0; j < n; j++, q++) {
       const t = (j + .5 * (i % 2)) / n * 2 * PI, C = cos(t), Z = sin(t), P = [a * C, y, b * Z], ts = nor([d[1] * C, d[0], d[2] * Z]);
       let N = nor(cruz([-a * Z, 0, b * C], ts)); if (N[0] * C * b + N[2] * Z * a + N[1] * (s < T / 2 ? -1 : 1) * 1e-3 < 0) N = mul(N, -1);
-      const k = typeof col === 'function' ? col(P) : col;
-      out.push(...add(P, c), ...N, ...mul(ts, -1), k, k, 0, .9 + rnd() * .18, per / n * .53, T / m * .54, GI(w[w.length - 1 - q % w.length]), hueso);
+      const k = [].concat(typeof col === 'function' ? col(P) : col);
+      out.push(...add(P, c), ...N, ...mul(ts, -1), k[0], k[1] ?? k[0], k[2] ?? 0, .9 + rnd() * .18, per / n * .53, T / m * .54, GI(w[w.length - 1 - q % w.length]), hueso);
     }
   }
 }
@@ -49,25 +49,39 @@ const bola = (o, h, c, r, col, w, k = 11, op = {}) => anillos(o, h, [...Array(k)
 function disco(o, h, c, n, r, a, b, cel, w) {
   n = nor(n); const u = nor(cruz([0, -1, 0], n)), v = cruz(n, u); let q = 0;
   for (let y = -r; y <= r + 1e-6; y += cel) for (let x = -r; x <= r + 1e-6; x += cel) if (x * x + y * y <= r * r * 1.02)
-    o.push(...add(add(c, u, x), v, y), ...n, ...mul(v, -1), a, b, (y / r + 1) / 2, 1, cel * .55, cel * .55, GI(w[q++ % w.length]), h);
+    o.push(...add(add(c, u, x), v, y), ...n, ...mul(v, -1), a, b, (y / (r || 1) + 1) / 2, 1, cel * .55, cel * .55, GI(w[q++ % w.length]), h);
 }
 // huesos: 0 torso 1 cuello 2 cabeza 3-4 brazo 5-6 antebrazo 7-8 mano 9-10 muslo 11-12 pierna 13-14 zapato
-function cuerpo(o, b, largo) {
+function cuerpo(o, b, largo, barba, gafas) {
   const ci = largo ? .92 : 1.12, A = (h, p, c, w, op) => anillos(o, b + h, p, c, w, op), fino = {cu: .03, cv: .034};
   A(0, [[0, .02, .03], [.012, .06, .12], [.05, .095, .185], [.12, .11, .2], [.3, .1, .15 * ci], [.46, .13, .182], [.56, .14, .2], [.58, .02, .03]], S.camisa, 'tumtum');
   A(1, [[0, .048, .05], [.14, .05, .052]], S.piel, 'yo');
-  bola(o, b + 2, [0, 0, 0], [.14, .165, .135], S.piel, 'tucara', 13, fino);
+  const pelos = ([x, y, z]) => barba && (y > .108 || (y > .035 && x > -.015 && abs(z) > .085) || (y > .042 && y < .066 && x > .1 && abs(z) < .06) || (y > -.04 && x > -.015 && x < .045 && abs(z) > .1)); // barba y patillas
+  bola(o, b + 2, [0, 0, 0], [.14, .165, .135], P => pelos(P) ? [S.piel, S.pelo, .56] : S.piel, 'tucara', 15, {cu: .025, cv: .025});
   bola(o, b + 2, [.15, .02, 0], [.024, .026, .022], S.piel, 'o', 7, {cu: .02, cv: .02});
   for (const s of [-1, 1]) {
-    const n = [1, 0, .38 * s], c = [.137, -.022, .062 * s];
-    disco(o, b + 2, c, n, .062, S.aro, S.aro, .018, 'o'); disco(o, b + 2, add(c, [.006, 0, .002 * s]), n, .046, S.l1, S.l2, .0165, 'tum');
+    const n = [1, 0, .38 * s], c = [.137, -.022, .062 * s], ojo = [.14, -.02, .056 * s];
+    disco(o, b + 2, ojo, n, .021, S.l2, S.l2, .0105, 'o'); disco(o, b + 2, add(ojo, [.005, 0, .003 * s]), n, .012, S.aro, S.aro, .0085, 'o');
+    for (let i = -2; i < 3; i++) disco(o, b + 2, [.136 - .003 * i * i * .5, -.062 + abs(i + s * .6) * .003, .056 * s + i * .011], n, 0, S.pelo, S.pelo, .013, 'o');   // cejas
+    if (gafas) {                                                    // marco transparente: se ven los ojos
+      for (let i = 0; i < 22; i++) { const t = i / 22 * 2 * PI, u = nor(cruz([0, -1, 0], nor(n))); disco(o, b + 2, add(add(add(c, [.012, 0, 0]), u, cos(t) * .052), [0, 1, 0], sin(t) * .046), n, 0, S.l1, S.l1, .0165, '0'); }
+      for (let i = 0; i < 7; i++) disco(o, b + 2, [.12 - i * .021, -.03, (.112 + min(i, 3) * .011) * s], [.1, 0, s], 0, S.l1, S.l1, .0165, '0');
+    }
   }
+  if (gafas) for (const z of [-.006, .006]) disco(o, b + 2, [.166, -.03, z], [1, 0, 0], 0, S.l1, S.l1, .0165, '0');
   for (let i = -3; i < 4; i++) { const a = i / 3; disco(o, b + 2, [.125 - .012 * a * a, .083 - .018 * a * a, .045 * a], [1, .35, .35 * a], .0095, S.boca, S.boca, .012, 'o'); }
-  if (largo) {
-    bola(o, b + 2, [-.03, -.055, 0], [.152, .15, .162], S.pelo, 'pelo', 13, fino);
-    A(2, [[-.12, .03, .05], [-.05, .09, .16], [.1, .095, .175], [.28, .085, .17], [.4, .06, .13], [.42, .01, .02]], S.pelo, 'largo', {c: [-.085, 0, 0]});
-  } else for (const [c, r] of [[[-.05, -.09, 0], .165], [[.055, -.165, .05], .075], [[.055, -.165, -.05], .075], [[-.03, -.19, 0], .1], [[-.1, -.02, .09], .09], [[-.1, -.02, -.09], .09], [[-.14, .02, 0], .09]])
-    bola(o, b + 2, c, [r, r, r], S.pelo, 'rizos', 11, fino);
+  if (largo) {                                                      // lacio, un poquito más abajo de los hombros
+    bola(o, b + 2, [-.028, -.055, 0], [.15, .145, .158], S.pelo, 'pelo', 13, fino);
+    A(2, [[-.12, .03, .05], [-.05, .085, .158], [.1, .088, .172], [.24, .09, .18], [.325, .09, .182], [.335, .01, .02]], S.pelo, 'lacio', {c: [-.075, 0, 0]});
+    for (const s of [-1, 1]) {
+      A(2, [[-.13, .012, .012], [-.08, .05, .022], [.1, .056, .022], [.318, .056, .024], [.325, .004, .004]], S.pelo, 'lacio', {c: [.005, 0, .15 * s]});
+      disco(o, b + 2, [.02, .07, .178 * s], [0, 0, s], 0, S.l2, S.l2, .014, 'o');
+      for (let i = 0; i < 16; i++) { const t = i / 16 * 2 * PI; disco(o, b + 2, [.045 + sin(t) * .034, .105 + cos(t) * .038, .176 * s], [.35, 0, s], 0, S.l2, S.l2, .0135, '0'); }   // candongas
+    }
+  } else {                                                          // corto, rebajado a los lados
+    bola(o, b + 2, [-.026, -.088, 0], [.146, .118, .141], S.pelo, 'pelo', 13, fino);
+    for (const [c, r] of [[[.06, -.165, .035], .06], [[.06, -.165, -.04], .06], [[0, -.175, 0], .085]]) bola(o, b + 2, c, [r, r * .75, r], S.pelo, 'pelo', 9, fino);
+  }
   for (const i of [0, 1]) {
     A(3 + i, [[-.045, .01, .01], [-.03, .045, .045], [0, .058, .058], [.27, .047, .047], [.3, .01, .01]], S.camisa, 'brazo');
     A(5 + i, [[-.03, .01, .01], [0, .047, .047], [.13, .045, .045], [.135, .036, .036], [.24, .03, .03]], P => P[1] < .133 ? S.camisa : S.piel, 'mano');
@@ -79,24 +93,26 @@ function cuerpo(o, b, largo) {
 }
 const PER = [[1, -.34], [.93, .34]];      // tamaño y carril de cada persona
 function pose(M, b0, sc, z0, B, k) {
+  const ella = z0 > 0, vaiven = sin(PI * B + (ella ? .5 : 0));       // de un lado al otro con cada tum
   const c = B / (2 * k), g = golpe(B, k), w = 2 * PI * c;
   const hueso = (i, a, ax, fw = [1, 0, 0]) => {
     const d = nor(ax), X = nor(add(fw, d, -dot(fw, d))); let Z = cruz(d, X); if (Z[2] < 0) Z = mul(Z, -1);
     M.set([...mul(X, sc), 0, ...mul(d, sc), 0, ...mul(Z, sc), 0, a[0] * sc, a[1] * sc, a[2] * sc + z0, 1], (b0 + i) * 16);
   };
-  const sw = sin(w + .4), pel = [0, .87 - .02 * cos(2 * PI * B / k) - .018 * g, .018 * sw], an = .05 - .035 * g;
+  const sw = sin(w + .4), pel = [0, .87 - .02 * cos(2 * PI * B / k) - .018 * g - .016 * golpe(B), .022 * sw + .014 * vaiven], an = .05 - .035 * g;
   const up = nor([-sin(an) * .9, cos(an), -.035 * sw]), tw = .13 * cos(w), fw = [cos(tw), 0, sin(tw)], top = add(pel, up, .5);
   hueso(0, top, mul(up, -1), fw); let lado = cruz(fw, up); if (lado[2] < 0) lado = mul(lado, -1);
-  const na = .16 * golpe(B), hu = nor([sin(na) + up[0], cos(na), up[2] + .05 * sin(w)]);
+  const na = (ella ? .2 : .27) * golpe(B), hu = nor([sin(na) + up[0], cos(na), up[2] + (ella ? .13 : .08) * vaiven]);
   hueso(1, add(top, up, .09), mul(up, -1)); hueso(2, add(add(top, up, .07), hu, .165), mul(hu, -1), [1, 0, .1]);
   [[1, 0], [-1, .5]].forEach(([s, ph], i) => {
     const [x, y, gi] = pie(c, ph), C = cos(gi), Z = sin(gi), pv = gi > 0 ? -.06 : .13, rel = [-pv, .085], hip = add(pel, [0, 0, .088 * s]);
     let to = [x + pv + rel[0] * C - rel[1] * Z, y + rel[0] * Z + rel[1] * C, .088 * s], ro; [ro, to] = doblar(hip, to, .41, .41, [1, 0, .05 * s]);
     hueso(9 + i, hip, add(ro, hip, -1)); hueso(11 + i, ro, add(to, ro, -1)); hueso(13 + i, to, [Z, -C, 0], [C, Z, 0]);
     const sh = add(add(top, up, -.075), lado, .2 * s); let ha, co;
-    if ((s > 0) === (z0 < 0)) ha = [.05 + .05 * sin(w), (.8 + .012 * golpe(B)) / sc, -z0 / sc];   // de la mano
-    else { const q = -.5 * cos(2 * PI * (c + ph) - .25); ha = add(sh, [sin(q) * .46 + .05, -cos(q) * .47, .06 * s]); }
-    [co, ha] = doblar(sh, ha, .27, .25, [-1, -.15, .35 * s]); const da = add(ha, co, -1);
+    const q = -.6 * cos(2 * PI * (c + ph) - .25), lib = add(sh, [.17 + sin(q) * .26, -.33 + .07 * golpe(B) + .1 * max(0, sin(q)), .05 * s]);   // brazos sueltos
+    const f = mod(B / 32 + (ella ? .5 : 0), 1), sube = s === (ella ? 1 : -1) ? suave(f / .06) * (1 - suave((f - .3) / .06)) : 0;                    // a ratos levantan la mano
+    ha = lib.map((v, j) => v + (sh[j] + [ella ? .02 : .24, .4 + .05 * golpe(B), (ella ? .27 : .1) * s + .07 * vaiven][j] - v) * sube);
+    [co, ha] = doblar(sh, ha, .27, .25, [-1 + 1.2 * sube, -.15 - .3 * sube, (.3 + .7 * sube) * s]); const da = add(ha, co, -1);
     hueso(3 + i, sh, add(co, sh, -1)); hueso(5 + i, co, da); hueso(7 + i, ha, da);
   });
 }
@@ -162,12 +178,12 @@ float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.
 float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+1.),f.x),f.y);}
 vec2 cu(vec2 u){float a=uRes.x/uRes.y,b=uMr.x/uMr.y;return a>b?vec2(u.x,(u.y-.5)*b/a+.5):vec2((u.x-.5)*a/b+.5,u.y);}
 vec3 gr(vec3 c){return pow(c,vec3(1.3,1.38,1.32));}
-void main(){vec2 px=vT*uRes,cs=vec2(15,20)*uPx,ce=floor(px/cs),fr=fract(px/cs);vec2 d=(vT-vec2(.5,.36))*vec2(1,1.1);
+void main(){vec2 px=vT*uRes,cs=vec2(18,23)*uPx,ce=floor(px/cs),fr=fract(px/cs);vec2 d=(vT-vec2(.5,.36))*vec2(1,1.1);
 float n=N(vT*vec2(4,7))*.6+N(vT*vec2(9,15))*.4,a=max(0.,1.-length(d)*1.5)*(.45+.8*n);float b=clamp((vT.y-.3)*1.6,0.,1.)*max(0.,1.-abs(vT.x-.5)*1.3);
 vec3 c=(vec3(10,6,20)+a*vec3(62,20,88)+b*vec3(58,16,48))/255.+(H(px)-.5)/160.;vec4 s=texture(uS,vT+vec2(mod(uT*.004,1.),0));c+=s.rgb*(.7+.3*sin(uT*1.9+N(px/(110.*uPx))*14.));
 float r=H(ce+3.),yy=ce.y*cs.y/uRes.y;float k=clamp((uE1*1.42-(1.-yy)-r*.3)/.12,0.,1.);
 if(k>0.){vec3 m=gr(texture(uM,cu((ce+.5)*cs/uRes)).rgb);float ch=mod(ce.x+ce.y*3.,8.);float g=ch<.5||(ch>1.5&&ch<2.5)?0.:ch<1.5?12.:ch<3.5?13.:ch<4.5||(ch>5.5&&ch<6.5)?4.:ch<5.5?2.:17.;
-float t=texture(uA,vec2((g+fr.x)/${CH.length}.,fr.y)).r;float cap=uTx*exp(-pow((vT.y-.13)/.09,4.));m*=mix(.62+.62*t,.95,cap);
+float t=texture(uA,vec2((g+fr.x)/${CH.length}.,fr.y)).r;float cap=uTx*exp(-pow((vT.y-.13)/.09,4.));vec2 bo=smoothstep(vec2(0),vec2(.09),fr)*smoothstep(vec2(0),vec2(.09),1.-fr);m*=mix((.6+.62*t)*(.72+.28*bo.x*bo.y)*(.88+.24*H(ce+7.)),.95,cap);
 float e=clamp((uE2*1.37-clamp(length((vT-vec2(.5,.32))*vec2(1,1.6)),0.,1.)-H(ce+9.)*.25)/.12,0.,1.);if(e>0.)m=mix(m,gr(texture(uM,cu(vT)).rgb),e);m*=1.-uTx*.36*(1.-smoothstep(.06,.42,vT.y));c=mix(c,m,k);}
 o=vec4(c,1);}`;
 const VNEON = V + `layout(location=0)in vec2 q;layout(location=1)in vec2 aP;layout(location=2)in vec4 aD;layout(location=3)in vec3 aC;layout(location=4)in vec2 aG;uniform vec2 uRes;out vec2 vT;out vec3 vC;flat out vec2 vG;
@@ -207,8 +223,9 @@ window.crearEscena = function (cv) {
   const E = {
     gl,
     tam(w, h) { if (w === AN && h === AL) return; cv.width = AN = w; cv.height = AL = h; px = min(w / 1080, h / 1560); estrellas(); const t = texto; texto = null; E.texto(...(t || '\n').split('\u0001')); },
-    personas(a, b) { const f = (p, i) => [p[0], p[1], p[2], p[3], ...(p[4] ? ['#c4402c', '#f4ead2', '#f6ecd8', '#3a2a9a', '#c05cff', '#7a1f33'] : ['#f4ead2', '#d8432f', '#20141c', '#ff7a3c', '#ffd76a', '#7a1f33'])].forEach((h, j) => cols.set(hex(h), (i * 10 + j) * 3)); f(a, 0); f(b, 1);
-      if (lar !== `${a[4]}${b[4]}`) { lar = `${a[4]}${b[4]}`; sem = 7; const o = []; cuerpo(o, 0, +a[4]); cuerpo(o, 15, +b[4]); mC.pon(o); } },
+    personas(a, b) { const f = (p, i) => [p[0], p[1], p[2], p[3], ...(p[4] ? ['#c4402c', '#f4ead2'] : ['#f4ead2', '#d8432f']), '#20141c', '#dfeaf2', '#fbf6ea', '#a8485a'].forEach((h, j) => cols.set(hex(h), (i * 10 + j) * 3)); f(a, 0); f(b, 1);
+      const f2 = p => [4, 5, 6].map(i => +p[i] || 0), id = f2(a) + '|' + f2(b);
+      if (lar !== id) { lar = id; sem = 7; const o = []; cuerpo(o, 0, ...f2(a)); cuerpo(o, 15, ...f2(b)); mC.pon(o); } },
     texto(a = '', b = '') { a = a.trim(); b = b.trim(); const k = a + '\u0001' + b; if (k === texto) return; texto = k; tn = !!(a || b); if (!tn) return;
       const c = document.createElement('canvas'); c.width = AN; c.height = AL; const x = c.getContext('2d'); x.textAlign = 'center'; x.fillStyle = '#f6f0e6'; x.shadowColor = 'rgba(20,6,30,.75)'; x.shadowBlur = 18 * px; let y = AL * .085;
       const linea = (t, s) => { for (const par of t.split('\n')) { let l = ''; x.font = `700 ${s}px Letra,monospace`; const w = min(AN * .88, 1000 * px); for (const p of par.split(' ')) { if (l && x.measureText(l + ' ' + p).width > w) { y += s * 1.25; x.fillText(l, AN / 2, y); l = p; } else l = l ? l + ' ' + p : p; } y += s * 1.25; x.fillText(l, AN / 2, y); } };
