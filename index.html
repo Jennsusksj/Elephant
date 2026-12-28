@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Caminata de letras</title>
+<meta name="claude:search" content="Escena musical interactiva: dos personas hechas de letras caminan despacio, al ritmo de la canción que se elija, bajo un cielo con un elefante de neón. Se cambian canción, velocidad, fondo, colores y texto, y se comparte como invitación animada.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="Caminata"><meta name="theme-color" content="#160a26">
+<style>
+@font-face{font-family:Letra;src:url(letra.woff2) format("woff2");font-weight:700}
+:root{color-scheme:dark;--bg:#160a26;--alto:#25123e;--linea:#4a2d6e;--ink:#f6f0e6;--suave:#c3b2d8;--sol:#ff8a5c}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+#marco{position:relative;flex:1;min-height:0}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#yt{flex:none;height:200px;background:#000}#yt iframe{width:100%;height:200px;border:0;display:block}
+#barra{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px 16px max(14px,env(safe-area-inset-bottom));transition:opacity .4s}
+#barra.quieta{opacity:0}#barra:focus-within{opacity:1}
+.b{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:rgba(37,18,62,.86);font-weight:600}
+.b.fuerte{background:var(--sol);color:#2a0d12}
+#hoja{position:absolute;inset:auto 0 0;max-height:62%;background:var(--bg);border-radius:20px 20px 0 0;display:flex;flex-direction:column;z-index:2;max-width:560px;margin:0 auto}
+#hoja header{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px 20px}#hoja h1{font:700 20px Letra,monospace;margin:0}
+#cont{overflow-y:auto;padding:0 20px max(24px,env(safe-area-inset-bottom));overscroll-behavior:contain}
+section{padding:14px 0 18px;border-top:1px solid var(--linea)}h2{font-size:17px;margin:0 0 10px}p{margin:8px 0 0;color:var(--suave);font-size:14px}
+.f{display:flex;flex-wrap:wrap;gap:8px}.o{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--linea);background:var(--alto);text-align:left}
+.o[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+label.o{display:inline-flex;align-items:center;cursor:pointer}label.o input[type=file]{position:absolute;opacity:0;width:1px;height:1px}label.o:focus-within{outline:3px solid var(--sol)}
+.t{display:block;margin-top:12px;font-size:14px;color:var(--suave)}.t input,.t textarea{display:block;width:100%;margin-top:4px;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--linea);background:var(--alto);color:var(--ink);font-size:16px}
+input[type=range]{width:100%;height:44px;accent-color:var(--sol);margin:0}output{font:700 17px Letra,monospace;color:var(--ink)}
+#tap{width:100%;min-height:64px;border-radius:16px;margin:4px 0 14px;font-size:17px}#tap:active{background:#ffb08f}
+.col{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}.col label{font-size:13px;color:var(--suave)}.col input{width:100%;height:44px;padding:3px;border:1px solid var(--linea);border-radius:10px;background:var(--alto)}
+#aviso{position:absolute;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;margin:auto;max-width:480px;padding:12px 16px;border-radius:14px;background:var(--ink);color:var(--bg);z-index:3;font-size:15px}
+#firma{font-size:13px;padding-top:6px}a{color:var(--sol)}
+</style></head><body>
+<div id="marco"><canvas id="cv" role="img" aria-label="Dos personas hechas de letras caminan despacio, de la mano"></canvas>
+<div id="barra"><button class="b fuerte" id="play">Poner música</button><button class="b" id="abre">Personalizar</button></div>
+<div id="hoja" hidden role="dialog" aria-label="Personalizar"><header><h1>Personalizar</h1><button class="b" id="cierra">Listo</button></header><div id="cont">
+<section><h2>Canción</h2><div class="f" id="canciones"></div>
+<div class="f" style="margin-top:8px"><label class="o">Usar un audio de mi celular<input type="file" id="fAudio" accept="audio/*,video/mp4,.mp3,.m4a,.wav"></label></div>
+<label class="t" for="ytl">O pega un link de YouTube<input id="ytl" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off"></label></section>
+<section><h2>Ritmo</h2><button class="b fuerte" id="tap">Toca aquí en cada “tum”</button>
+<label for="bpm" class="f" style="justify-content:space-between">Velocidad del tum <output id="bpmo"></output></label><input type="range" id="bpm" min="50" max="170" step="1">
+<div class="f" style="justify-content:space-between;margin:6px 0">Dan un paso cada…</div><div class="f" id="paso"></div></section>
+<section><h2>Fondo</h2><div class="f" id="fondos"></div><div class="f" style="margin-top:8px"><label class="o">Usar una foto o video mío<input type="file" id="fFondo" accept="image/*,video/*"></label></div>
+<p style="margin-bottom:6px">Cómo se ve</p><div class="f" id="estilo"></div><p style="margin-bottom:6px">En el cielo</p><div class="f"><button class="o" id="elef">Elefante de estrellas</button></div></section>
+<section><h2>Personas</h2><div id="gente"></div></section>
+<section><h2>Texto de la invitación</h2><p style="margin:0">Si lo dejas vacío, queda solo el movimiento.</p><label class="t" for="titulo">Título<input id="titulo" maxlength="60" placeholder="¿Vienes?"></label><label class="t" for="detalle">Detalle<textarea id="detalle" maxlength="160" rows="2" placeholder="Sábado, 5:00 a. m. en el mirador"></textarea></label></section>
+<section><h2>Enviar</h2><div class="f"><button class="b fuerte" id="link">Copiar link</button><button class="b" id="graba">Grabar video de 20 s</button></div><p id="nota"></p><p id="firma"></p></section>
+</div></div><div id="aviso" role="status" hidden></div></div><div id="yt" hidden></div>
+<script src="config.js"></script><script src="escena.js"></script><script src="app.js"></script>
+</body></html>
