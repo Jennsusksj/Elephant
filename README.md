@@ -24,6 +24,8 @@ Todo está en `config.js`:
 - **Fondo:** sube el archivo al repositorio y agrega una línea como `{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },`.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
+Si después de un cambio la página se ve igual, sube el número de `?v=2` al final de `index.html` (en las tres líneas) para que los celulares carguen lo nuevo.
+
 ## Archivos
 
 | Archivo | Qué es |
