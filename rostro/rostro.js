@@ -1,10 +1,11 @@
 // Un rostro hecho de letras: una foto adelante y la otra detrás, difuminada.
 {
+const CUADRO = .75;   // qué tanto de la pantalla ocupa el recuadro
 const RAMPA = ' .:-~=+*csaoexkm#%&@', GW = 48, GH = 60;
 const V = `#version 300 es
 in vec2 q;out vec2 vT;void main(){vT=vec2(q.x*.5+.5,.5-q.y*.5);gl_Position=vec4(q,0,1);}`;
 const F = `#version 300 es
-precision highp float;in vec2 vT;out vec4 o;uniform sampler2D uF,uA;uniform vec2 uR;uniform float uPx,uT,uGolpe,uArma,uSale,uFin,uOtra,uE,uAncho,uDerr;uniform vec2 uC,uAn;
+precision highp float;in vec2 vT;out vec4 o;uniform sampler2D uF,uA;uniform vec2 uR;uniform float uPx,uT,uGolpe,uArma,uSale,uFin,uOtra,uE,uAncho,uDerr;uniform vec2 uC,uAn,uCaja;
 float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+1.),f.x),f.y);}
 vec3 foto(vec2 u){return texture(uF,clamp(u,.001,.999)).rgb;}
@@ -19,8 +20,12 @@ float fila=floor(p.y/ce.y);float sal=step(.965,H(vec2(fila,floor(uT*9.))))*uGolp
 vec2 c=floor(p/ce),f=fract(p/ce),pc=(c+.5)*ce;float h=H(c),e=uE*(1.05+.012*uGolpe);
 // se derrite: cada columna de letras se estira y escurre a su propio paso
 float co=pc.x/(ce.x*1.),nc=clamp(.62*N(vec2(co*.055,3.))+.24*N(vec2(co*.17,9.))+.05*H(vec2(c.x,7.)),0.,1.);
-float est=pow(uDerr,1.8)*(.10+2.3*nc*nc),cae=smoothstep(.22,1.,uDerr);cae=cae*cae*(.75+1.5*nc)*uR.y;
-vec2 po=p;p.y=(p.y-cae)/(1.+est);float queda=smoothstep(-14.,26.,p.y/uPx),dil=smoothstep(.55,1.,uDerr+.25*(N(pc/(90.*uPx))-.5));
+// varios puntos a distintas alturas empiezan a gotear por su cuenta, y todo ondula
+vec2 q=pc/(uPx*1080.);float at=smoothstep(0.,.75,uDerr),ros=smoothstep(.12,.46,length((pc-uC)/uE-(vec2(.47,.37)-uAn)*vec2(1.,1.777))),cen=mix(.22,1.,max(ros,smoothstep(.55,.9,uDerr))),foco=N(vec2(co*.10+31.,q.y*2.6))*cen,fin2=N(vec2(co*.24,q.y*3.4+5.))*cen;nc=mix(.35,nc,cen);
+float est=pow(uDerr,1.5)*(.05+.75*nc*nc),cae=smoothstep(.45,1.,uDerr);cae=cae*cae*(.75+1.5*nc)*uR.y;
+vec2 po=p;p.y=(p.y-cae)/(1.+est)-at*uE*(.52*foco*foco+.26*fin2*foco);
+p.x+=at*uE*(.13*(N(q*vec2(1.8,2.4)+vec2(0.,uT*.12))-.5)+.030*sin(q.y*9.+uT*.7+4.*foco));
+float queda=smoothstep(-14.,26.,(po.y-cae)/uPx),dil=smoothstep(.62,1.,uDerr+.25*(N(pc/(90.*uPx))-.5));
 vec2 vai=vec2(sin(uT*.42)*10.,cos(uT*.31)*8.);
 vec2 u=cara(p,vai,e),uc=cara(pc,vai,e);vec3 F0=foto(u);float cam=step(h,uOtra*1.02-.01),T=mix(F0.r,F0.g,cam),M=mix(1.,F0.b,1.);
 // pared: todo el fondo del cuadro también es de letras
@@ -38,9 +43,15 @@ float frio=uSale*max(b2*.45*(1.-b1),b1*.16);
 // adelante, nítida; en las sombras del pelo se alcanza a ver la de atrás
 float de=mix(1.,0.,smoothstep(.10,.42,T))*uSale*smoothstep(.27,.40,length((u-vec2(.46,.40))*vec2(.85,1.25)))*(.38+.22*sin(uT*.35));float tr=max(g1.g*b1*.62,g2.r*b2*.5)*de;
 float fr=max(T,tr);frio=mix(frio,.5*de*smoothstep(.0,.25,tr-T),M*an);
-float to=mix(fo,fr,M*an);float va=queda*(1.-dil);to=mix(mar,to,va);frio*=va;to=.07+.93*to;vec3 k=color(to,frio)*(1.+.12*uGolpe*to);
-// se arma desde los ojos hacia afuera
-float lej=length((uc-vec2(.44,.35))*vec2(1.,1.777)),av=uArma*1.5-lej-h*.24,ver=step(0.,av)*step(uFin,H(c+5.));
+float to=mix(fo,fr,M*an);// se va hacia atrás: copias cada vez más lejos, una dentro de otra, que también se derriten
+float rec=smoothstep(0.,.62,uDerr),paso=mix(1.,.66,rec);
+if(uDerr>0.)for(int n=1;n<5;n++){float fn=float(n),es=pow(paso,fn);vec2 A=vec2(.47,.36),v=(u-A)/es+A;
+v+=rec*vec2(.05*sin(uT*.45+fn*1.7),.03*cos(uT*.38+fn))+at*fn*vec2(.03*(N(q*4.+fn*7.)-.5),-.02*N(vec2(co*.09+fn*5.,q.y*2.)));
+vec3 G=foto(v);float me=G.b*smoothstep(1.06,.80,length((v-vec2(.47,.34))/vec2(.52,.37)))*smoothstep(-.01,.03,v.y)*smoothstep(0.,.10,rec);
+to=mix(to,mix(G.r,G.g,mod(fn,2.))*(1.-.03*fn)+.02,me);frio=mix(frio,.045*fn*rec,me);}
+vec2 bo=abs(p-uC)-uCaja;float dc=max(bo.x,bo.y)/uPx,linea=smoothstep(15.,19.,dc)*smoothstep(35.,31.,dc),va=smoothstep(2.,-4.,dc)*(1.-dil);mar*=mix(.45,1.,smoothstep(.35,1.,uDerr));mar*=1.-.75*smoothstep(48.,30.,dc)*(1.-dil);to=mix(mar,to,va);to=mix(to,.80+.12*uGolpe,linea*(1.-dil));frio*=va;to=.07+.93*to;vec3 k=color(to,frio)*(1.+.12*uGolpe*to);
+// se arma desde la esquina de arriba a la izquierda
+vec2 es0=pc/uR;float lej=length(es0*vec2(.75,1.))+.22*(N(pc/(120.*uPx))-.5),av=uArma*1.25-lej-h*.22,ver=step(0.,av)*step(uFin,H(c+5.));
 float g=letra(floor(clamp(to*1.08+(h-.5)*.12,0.,.999)*${RAMPA.length}.),f,ce.x);
 k*=.44+.96*g;k+=vec3(1.,.55,.5)*exp(-max(av,0.)*16.)*step(uArma,1.35)*(.12+.8*g);
 k*=ver;k*=1.-.30*pow(length((vT-.5)*vec2(1.1,1.2)),2.);o=vec4(k,1);}`;
@@ -50,10 +61,11 @@ window.crearRostro = (cv, foto) => {
   gl.linkProgram(p); gl.useProgram(p); const u = n => gl.getUniformLocation(p, n); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); const q = gl.getAttribLocation(p, 'q'); gl.enableVertexAttribArray(q); gl.vertexAttribPointer(q, 2, gl.FLOAT, false, 0, 0);
   const tex = (n, src, mip) => { gl.activeTexture(gl.TEXTURE0 + n); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); for (const e of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, e, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); if (mip) gl.generateMipmap(gl.TEXTURE_2D); };
   const c = document.createElement('canvas'); c.width = GW * RAMPA.length; c.height = GH; const x = c.getContext('2d'); x.fillRect(0, 0, c.width, GH); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 58px Letra,monospace'; [...RAMPA].forEach((l, i) => x.fillText(l, (i + .5) * GW, GH * .5));
-  tex(0, foto); tex(1, c, true); gl.uniform1i(u('uF'), 0); gl.uniform1i(u('uA'), 1); const L = Object.fromEntries(['uR', 'uPx', 'uT', 'uGolpe', 'uArma', 'uSale', 'uFin', 'uOtra', 'uE', 'uAncho', 'uDerr', 'uC', 'uAn'].map(n => [n, u(n)]));
+  tex(0, foto); tex(1, c, true); gl.uniform1i(u('uF'), 0); gl.uniform1i(u('uA'), 1); const L = Object.fromEntries(['uR', 'uPx', 'uT', 'uGolpe', 'uArma', 'uSale', 'uFin', 'uOtra', 'uE', 'uAncho', 'uDerr', 'uC', 'uAn', 'uCaja'].map(n => [n, u(n)]));
   return {tam(w, h) { if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } },
-    pinta(e) { const w = cv.width, h = cv.height; gl.viewport(0, 0, w, h); gl.uniform2f(L.uR, w, h); // la foto llena toda la pantalla; si es ancha, queda el rostro al centro
-      const lleno = Math.max(w, h / 1.7769), E = Math.min(lleno, h * .84), ancho = Math.min(1, Math.max(0, (w / E - 1) / .7)), alto = E * 1.7769, ay = Math.min(.5, .5 * h / alto + .015);
-      gl.uniform1f(L.uE, E); gl.uniform1f(L.uPx, E / 1080); gl.uniform1f(L.uAncho, ancho); gl.uniform2f(L.uC, w / 2, h / 2); gl.uniform2f(L.uAn, .49, ay); gl.uniform1f(L.uT, e.t); gl.uniform1f(L.uGolpe, e.golpe); gl.uniform1f(L.uArma, e.arma); gl.uniform1f(L.uSale, e.sale); gl.uniform1f(L.uFin, e.fin); gl.uniform1f(L.uDerr, e.derrite || 0); gl.uniform1f(L.uOtra, e.otra); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }};
+    pinta(e) { const w = cv.width, h = cv.height; gl.viewport(0, 0, w, h); gl.uniform2f(L.uR, w, h); // la foto va en un recuadro que ocupa CUADRO de la pantalla; alrededor, letras más oscuras
+      const H = h * CUADRO, W = Math.min(w * CUADRO, H * .8), E = Math.max(W, H / 1.7769), ay = Math.min(.5, .5 * H / (E * 1.7769) + .015);
+      gl.uniform1f(L.uE, E); gl.uniform1f(L.uPx, E / 1080); gl.uniform1f(L.uAncho, 0); gl.uniform2f(L.uC, w / 2, h * .485); gl.uniform2f(L.uAn, .49, ay); gl.uniform2f(L.uCaja, W / 2, H / 2);
+      gl.uniform1f(L.uT, e.t); gl.uniform1f(L.uGolpe, e.golpe); gl.uniform1f(L.uArma, e.arma); gl.uniform1f(L.uSale, e.sale); gl.uniform1f(L.uFin, e.fin); gl.uniform1f(L.uDerr, e.derrite || 0); gl.uniform1f(L.uOtra, e.otra); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }};
 };
 }

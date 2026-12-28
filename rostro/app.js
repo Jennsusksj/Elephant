@@ -4,7 +4,7 @@ const CANCIONES = [
   {nombre: 'Every Christmas', apple: 'https://music.apple.com/co/album/every-christmas-ocean/6852820293?i=6852820294'},
 ];
 const BPM = 76;   // pulso suave mientras no hay un audio propio
-const DERRITE = 10, DURA = 20;   // segundos: cuándo empieza a derretirse y cuánto tarda
+const DERRITE = 3, DURA = 19;   // segundos: cuándo empieza a derretirse y cuánto tarda
 (async () => {
 const $ = id => document.getElementById(id); let tA; const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = false; clearTimeout(tA); tA = setTimeout(() => $('aviso').hidden = true, 6000); };
 try { await Promise.race([document.fonts.load('700 40px Letra'), new Promise(r => setTimeout(r, 2500))]); } catch {}
@@ -30,6 +30,8 @@ async function ponYT(c) {
   yt = new YT.Player('ytp', {height: 200, width: '100%', videoId: c.youtube, playerVars: {playsinline: 1, rel: 0, autoplay: 1}, events: {onReady: e => e.target.playVideo(), onError: () => { quitaYT(); aviso('Ese video no deja reproducirse fuera de YouTube.'); }}});
 }
 $('canciones').append(...CANCIONES.map(c => { const b = document.createElement('button'); b.className = 'b'; b.textContent = c.nombre; b.onclick = () => ponYT(c); return b; })); $('sin').onclick = quitaYT;
+// la primera vez que se toca el reproductor, el rostro vuelve a aparecer: así empieza junto con la canción
+addEventListener('blur', () => setTimeout(() => { const f = document.activeElement; if (f?.tagName === 'IFRAME' && $('yt').contains(f) && !f.dataset.ya && !grab) { f.dataset.ya = 1; t0 = performance.now(); } }, 0));
 // ---------- menú
 let qt; const mueve = () => { $('barra').classList.remove('quieta'); clearTimeout(qt); qt = setTimeout(() => $('lista').hidden && $('barra').classList.add('quieta'), 3000); }; addEventListener('pointerdown', mueve); mueve();
 const menu = v => { $('lista').hidden = !v; $('flecha').setAttribute('aria-expanded', v); $('flecha').setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú'); mueve(); };
@@ -42,7 +44,7 @@ cv.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }); cv
 $('baja').onclick = () => {
   const tipo = window.MediaRecorder && cv.captureStream && ['video/mp4;codecs=avc1.640033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!tipo) return aviso('Este navegador no puede grabar. Usa la grabación de pantalla.');
   $('barra').hidden = true; es.tam(1080, 1920); const pz = [], s = cv.captureStream(30), g = grab = new MediaRecorder(s, {mimeType: tipo, videoBitsPerSecond: 10e6}), i = t0 = performance.now(); let bien = false; g.ondataavailable = e => e.data.size && pz.push(e.data);
-  const fin = () => { $('rec').hidden = true; $('barra').hidden = false; }, cta = () => { const q = Math.ceil(34 - (performance.now() - i) / 1000); if (q <= 0) { bien = true; g.stop(); } else $('rect').textContent = `Preparando el video… ${q} s`; }, rj = setInterval(cta, 250);
+  const fin = () => { $('rec').hidden = true; $('barra').hidden = false; }, cta = () => { const q = Math.ceil(26 - (performance.now() - i) / 1000); if (q <= 0) { bien = true; g.stop(); } else $('rect').textContent = `Preparando el video… ${q} s`; }, rj = setInterval(cta, 250);
   g.onstop = () => { clearInterval(rj); s.getTracks().forEach(t => t.stop()); grab = null; if (!bien) return fin(); const f = new File(pz, 'rostro.' + (tipo.includes('mp4') ? 'mp4' : 'webm'), {type: tipo.split(';')[0]}); $('rect').textContent = 'Tu video está listo, sin música.'; $('recn').textContent = 'Cerrar'; $('recs').hidden = false;
     $('recs').onclick = async () => { if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [f]})) { try { await navigator.share({files: [f]}); return fin(); } catch (e) { if (e.name === 'AbortError') return; } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); fin(); }; };
   $('recs').hidden = true; $('recn').textContent = 'Cancelar'; $('recn').onclick = () => grab ? grab.stop() : fin(); $('rec').hidden = false; g.start(500); cta(); };
@@ -54,8 +56,8 @@ let tv = 0, nv = 0, sv = 0; const sua = x => (x = Math.min(1, Math.max(0, x)), x
   const t = (n - t0) / 1000; let g;
   if (suena()) { an.getByteFrequencyData(dat); let s = 0; for (let i = 1; i < 6; i++) s += dat[i] / 255 / 5; prom += (s - prom) * .03; g = Math.min(1, Math.max(0, (s - prom) * 5)); } else g = Math.exp(-((t * BPM / 60) % 1) * 5) * .7;
   golpe = Math.max(g, golpe * .86);
-  // el rostro aparece una sola vez: se arma (0 a 5 s), se queda, y desde DERRITE se escurre hasta quedar solo las letras
-  es.pinta({t, golpe, arma: t < 5 ? 1.35 * (t / 5) ** 1.2 : 9, sale: sua((t - 3.2) / 3.5), fin: 0, otra: 0, derrite: Math.min(1, Math.max(0, (t - DERRITE) / DURA)), ...window.PRUEBA}); requestAnimationFrame(cuadro);
+  // el rostro aparece una sola vez: se arma desde una esquina (0 a DERRITE) y de una vez se va hacia atrás, derritiéndose, hasta quedar solo las letras
+  es.pinta({t, golpe, arma: t < DERRITE ? 1.35 * t / DERRITE : 9, sale: sua((t - 1.5) / 2) * (1 - sua((t - DERRITE - 1) / 4)), fin: 0, otra: 0, derrite: Math.min(1, Math.max(0, (t - DERRITE) / DURA)), ...window.PRUEBA}); requestAnimationFrame(cuadro);
 })();
 window.APP = {t0: () => t0};
 })();
