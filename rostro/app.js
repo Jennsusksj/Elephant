@@ -1,7 +1,7 @@
-// Canciones: suenan desde YouTube (video oficial). Arranca en silencio.
+// La canción del rostro. Con "apple" va el enlace de Apple Music (se abre su reproductor);
+// también se puede poner youtube: 'CODIGO' en lugar de apple.
 const CANCIONES = [
-  {nombre: 'Normal · BTS', youtube: 'GEk4jHwfFTA'},
-  {nombre: 'Change · RM y Wale', youtube: '9rAyprZdo7o'},
+  {nombre: 'Every Christmas', apple: 'https://music.apple.com/co/album/every-christmas-ocean/6852820293?i=6852820294'},
 ];
 const BPM = 76;   // pulso suave mientras no hay un audio propio
 (async () => {
@@ -18,11 +18,13 @@ async function pon() {
 }
 $('play').onclick = () => { if (suena()) { au.pause(); $('play').textContent = 'Poner música'; } else pon(); };
 $('audio').onchange = e => { const f = e.target.files[0]; if (!f) return; src = URL.createObjectURL(f); $('play').hidden = false; quitaYT(); pon(); };
-// ---------- YouTube: el video se ve abajo mientras suena
+// ---------- el reproductor se ve abajo mientras suena
 let yt, listo; const cargaYT = () => listo ||= new Promise((ok, no) => { const s = document.createElement('script'); window.onYouTubeIframeAPIReady = ok; s.src = 'https://www.youtube.com/iframe_api'; s.onerror = no; document.head.append(s); setTimeout(no, 9000); }).catch(e => { listo = null; throw e; });
-const quitaYT = () => { try { yt?.destroy(); } catch {} yt = null; $('yt').hidden = true; $('sin').hidden = true; };
+const quitaYT = () => { try { yt?.destroy(); } catch {} yt = null; $('yt').innerHTML = ''; $('yt').className = ''; $('yt').hidden = $('sin').hidden = true; };
 async function ponYT(c) {
-  if (suena()) { au.pause(); $('play').textContent = 'Poner música'; } quitaYT(); $('yt').hidden = $('sin').hidden = false; $('yt').innerHTML = '<div id="ytp"></div>';
+  if (suena()) { au.pause(); $('play').textContent = 'Poner música'; } quitaYT(); $('yt').hidden = $('sin').hidden = false;
+  if (c.apple) { const f = document.createElement('iframe'); f.title = 'Reproductor de Apple Music: ' + c.nombre; f.allow = 'autoplay *; encrypted-media *; clipboard-write'; f.src = c.apple.replace('//music.', '//embed.music.') + '&theme=dark'; $('yt').className = 'apple'; $('yt').append(f); return; }
+  $('yt').innerHTML = '<div id="ytp"></div>';
   try { await cargaYT(); } catch { quitaYT(); return aviso('YouTube no abre en esta vista. En la página publicada sí se conecta.'); }
   yt = new YT.Player('ytp', {height: 200, width: '100%', videoId: c.youtube, playerVars: {playsinline: 1, rel: 0, autoplay: 1}, events: {onReady: e => e.target.playVideo(), onError: () => { quitaYT(); aviso('Ese video no deja reproducirse fuera de YouTube.'); }}});
 }
@@ -31,7 +33,7 @@ $('canciones').append(...CANCIONES.map(c => { const b = document.createElement('
 let qt; const mueve = () => { $('barra').classList.remove('quieta'); clearTimeout(qt); qt = setTimeout(() => $('lista').hidden && $('barra').classList.add('quieta'), 3000); }; addEventListener('pointerdown', mueve); mueve();
 const menu = v => { $('lista').hidden = !v; $('flecha').setAttribute('aria-expanded', v); $('flecha').setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú'); mueve(); };
 $('flecha').onclick = () => menu($('lista').hidden); $('lista').addEventListener('click', e => e.target.closest('button') && menu(false)); $('audio').addEventListener('change', () => menu(false));
-let toco = false; cv.onclick = () => { if (!$('lista').hidden) menu(false); else if (!toco && src && !suena()) { toco = true; pon(); } }; addEventListener('keydown', e => e.key === 'Escape' && menu(false)); $('otra').onclick = () => t0 = performance.now();
+let toco = false; cv.onclick = () => { if (!$('lista').hidden) menu(false); else if (!toco && !suena()) { toco = true; if (src) pon(); else if ($('yt').hidden && CANCIONES[0]) ponYT(CANCIONES[0]); } }; addEventListener('keydown', e => e.key === 'Escape' && menu(false)); $('otra').onclick = () => t0 = performance.now();
 // ---------- volver a las otras escenas: con el botón o deslizando el dedo de lado
 const ve = a => location.assign('../?a=' + a); $('escena').onclick = () => ve('carretera'); let x0 = null, y0; cv.style.touchAction = 'none';
 cv.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; }); cv.addEventListener('pointerup', e => { if (x0 === null || grab) return; const d = e.clientX - x0; if (Math.abs(d) > 60 && Math.abs(d) > 1.5 * Math.abs(e.clientY - y0)) ve(d < 0 ? 'carretera' : 'anden'); x0 = null; });
