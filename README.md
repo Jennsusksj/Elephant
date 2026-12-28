@@ -1,6 +1,6 @@
 # Elephant
 
-Dos personas hechas de letras caminan despacio, viviendo la música, por una carretera hacia el amanecer, al ritmo de "Elephant" de Tame Impala. Sirve como invitación: eliges fondo, colores y texto, y mandas el link.
+Dos personas hechas de letras caminan despacio, viviendo la música mientras amanece, al ritmo de "Elephant" de Tame Impala. Sirve como invitación: eliges fondo, colores y texto, y mandas el link.
 
 Página: https://jennsusksj.github.io/Elephant/
 
@@ -12,20 +12,28 @@ Hecho por [@Jennsusksj](https://github.com/Jennsusksj).
 2. Entra a **Settings > Pages**, elige **Deploy from a branch**, rama **main**, carpeta **/ (root)**, y guarda.
 3. En unos minutos queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
 
+## Las dos animaciones
+
+- **Hacia el amanecer:** caminan por la carretera, hacia el horizonte.
+- **Por el andén:** caminan de lado, con letra más fina y el recorrido de otro video.
+
+Se cambian con el botón **Otra escena** o deslizando el dedo de lado. La canción no se corta. Para abrir directo en una, agrega al link `?a=carretera` o `?a=anden`.
+
 ## Hacer una invitación
 
-Abre la página, toca **Personalizar**, elige todo y toca **Copiar link**. El link guarda lo que elegiste.
+Abre la página, toca **Editar**, elige todo y toca **Copiar link**. El link guarda lo que elegiste.
 
 ## Cambiar la canción, el fondo o las personas
 
 Todo está en `config.js`:
 
 - **Canción:** `youtube` es el código del video, `respaldo` otro video por si el primero falla, `bpm` qué tan rápido va el "tum" y `paso` cada cuántos tum pisan. La música suena desde el video oficial de YouTube.
-- **Fondo:** sube el archivo al repositorio y agrega una línea como `{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg', horizonte: [.5, .6] },`. `horizonte` es el punto de la foto donde se pierde el camino.
+- **Animaciones:** en `animaciones` están el cielo, el paisaje y el nombre de cada una; `animacion` dice con cuál abre.
+- **Otro cielo:** sube la imagen y agrega una línea en `fondos` como `{ id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },`.
 - **Fecha y lugar:** `sello` es el texto chiquito de arriba.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=5` al final de `index.html` (en las tres líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=7` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
@@ -33,8 +41,9 @@ Si después de un cambio la página se ve igual, sube el número de `?v=5` al fi
 |---|---|
 | `config.js` | Canción, fondos, personas y valores iniciales |
 | `index.html` | La página y el menú |
-| `escena.js` | El dibujo 3D y la caminata |
+| `escena.js` | La animación "Hacia el amanecer" |
+| `escena2.js` | La animación "Por el andén" |
 | `app.js` | Música, ritmo, link y grabación |
-| `cielo.jpg` | El cielo del amanecer |
-| `paisaje.png` | Árboles y seto: cada pixel es una letra |
+| `cielo.jpg`, `paisaje.png` | Imágenes de la primera |
+| `cielo2.jpg`, `recorrido.webp` | Imágenes de la segunda |
 | `letra.woff2` | Letra JetBrains Mono (licencia SIL OFL 1.1) |

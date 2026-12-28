@@ -1,4 +1,4 @@
-// AQUÍ SE CAMBIAN LA CANCIÓN Y LOS FONDOS.
+// AQUÍ SE CAMBIAN LA CANCIÓN, LAS ANIMACIONES Y LAS PERSONAS.
 // Para agregar algo: sube el archivo a este mismo repositorio y copia una línea.
 window.CONFIG = {
   autor: 'Jennsusksj',
@@ -9,20 +9,27 @@ window.CONFIG = {
     { id: 'elephant', nombre: 'Elephant · Tame Impala', youtube: 'z7q9W2PNhJ4', respaldo: 'LnKUD_OztRE', bpm: 123, paso: 3 },
   ],
 
+  // Las dos animaciones. "sello" es lo chiquito de arriba: fecha, hora y lugar
+  animaciones: [
+    { id: 'carretera', nombre: 'Hacia el amanecer', escena: 1, cielo: 'cielo.jpg', horizonte: [.5, .96], paisaje: 'paisaje.png',
+      sello: ['vie 25 dic 2026 · 6:06 a. m.', 'Popayán, Colombia · 2.49° N 76.56° O'] },
+    { id: 'anden', nombre: 'Por el andén', escena: 2, cielo: 'cielo2.jpg', paisaje: 'recorrido.webp',
+      sello: ['vie 25 dic 2026 · 5:58 a. m.', 'Popayán, Colombia · 2.5° N 76.6° O'] },
+  ],
+
+  // Cielos de más, si quieres ofrecer otros
   fondos: [
-    // horizonte: en qué punto de la foto se pierde el camino (0 a 1, desde arriba a la izquierda)
-    { id: 'camino', nombre: 'Nuestro amanecer', archivo: 'cielo.jpg', horizonte: [.5, .96] },
+    { id: 'propio', nombre: 'El de cada animación' },
     // { id: 'playa', nombre: 'Playa', archivo: 'playa.jpg' },
   ],
 
   // Cómo abre la página cuando el link no dice nada más
   inicio: {
     cancion: 'elephant',
-    fondo: 'camino',
+    animacion: 'carretera',   // con cuál abre: 'carretera' o 'anden'
+    fondo: 'propio',
     estilo: 'cambia',      // 'cambia' (se va armando letra por letra) o 'letras' (ya armado)
     elefante: true,
-    // en chiquito, arriba: fecha y hora del amanecer, y el lugar
-    sello: ['vie 25 dic 2026 · 6:06 a. m.', 'Popayán, Colombia · 2.49° N 76.56° O'],
     titulo: '',            // texto de la invitación; vacío = solo el movimiento
     detalle: '',
     // persona 1 y 2: camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba, gafas
