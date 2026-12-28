@@ -9,12 +9,13 @@ window.CONFIG = {
     { id: 'elephant', nombre: 'Elephant · Tame Impala', youtube: 'z7q9W2PNhJ4', respaldo: 'LnKUD_OztRE', bpm: 123, paso: 3 },
   ],
 
-  // Las dos animaciones. "sello" es lo chiquito de arriba: fecha, hora y lugar
+  // Las animaciones. "sello" es lo chiquito de arriba: fecha, hora y lugar
   animaciones: [
     { id: 'carretera', nombre: 'Hacia el amanecer', escena: 1, cielo: 'cielo.jpg', horizonte: [.5, .96], paisaje: 'paisaje.png',
       sello: ['vie 25 dic 2026 · 6:06 a. m.', 'Popayán, Colombia · 2.49° N 76.56° O'] },
     { id: 'anden', nombre: 'Por el andén', escena: 2, cielo: 'cielo2.jpg', paisaje: 'recorrido.webp',
       sello: ['vie 25 dic 2026 · 5:58 a. m.', 'Popayán, Colombia · 2.5° N 76.6° O'] },
+    { id: 'rostro', nombre: 'Rostro', pagina: 'rostro/' },   // vive en su propia carpeta, con sus canciones
   ],
 
   // Cielos de más, si quieres ofrecer otros

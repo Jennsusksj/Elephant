@@ -19,7 +19,7 @@ function escena(a) {
   const im = new Image(); im.onload = () => (e.recorrido || e.paisaje)(im); im.src = a.paisaje; e.cv = cv; return hechas[a.id] = e;
 }
 function ponAnim(a) {
-  if (grab || !$('rec').hidden) return aviso('Primero termina con el video.'); anim = a; esc = escena(a); for (const h of Object.values(hechas)) h.cv.classList.toggle('ve', h === esc); cal = 1; ponFondo(E.fondo);
+  if (grab || !$('rec').hidden) return aviso('Primero termina con el video.'); if (a.pagina) return location.assign(a.pagina); anim = a; esc = escena(a); for (const h of Object.values(hechas)) h.cv.classList.toggle('ve', h === esc); cal = 1; ponFondo(E.fondo);
 }
 const otra = d => { const l = C.animaciones; ponAnim(l[(l.indexOf(anim) + d + l.length) % l.length]); };
 

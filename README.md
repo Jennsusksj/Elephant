@@ -12,12 +12,13 @@ Hecho por [@Jennsusksj](https://github.com/Jennsusksj).
 2. Entra a **Settings > Pages**, elige **Deploy from a branch**, rama **main**, carpeta **/ (root)**, y guarda.
 3. En unos minutos queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
 
-## Las dos animaciones
+## Las animaciones
 
 - **Hacia el amanecer:** caminan por la carretera, hacia el horizonte.
 - **Por el andén:** caminan de lado, con letra más fina y el recorrido de otro video.
+- **Rostro:** un retrato a pantalla completa hecho de letras. Está en la carpeta `rostro`, con sus propias canciones (se cambian al principio de `rostro/app.js`).
 
-La flechita de abajo abre el menú. Las animaciones se cambian con **Otra escena** o deslizando el dedo de lado. La canción no se corta. Para abrir directo en una, agrega al link `?a=carretera` o `?a=anden`.
+La flechita de abajo abre el menú. Las animaciones se cambian con **Otra escena** o deslizando el dedo de lado. La canción no se corta. Para abrir directo en una, agrega al link `?a=carretera` o `?a=anden`; el retrato abre en `/Elephant/rostro/`.
 
 ## Descargar una escena
 
@@ -37,7 +38,7 @@ Todo está en `config.js`:
 - **Fecha y lugar:** `sello` es el texto chiquito de arriba.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=9` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=10` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
@@ -50,4 +51,5 @@ Si después de un cambio la página se ve igual, sube el número de `?v=9` al fi
 | `app.js` | Música, ritmo, link y grabación |
 | `cielo.jpg`, `paisaje.png` | Imágenes de la primera |
 | `cielo2.jpg`, `recorrido.webp` | Imágenes de la segunda |
+| `rostro/` | El retrato: página, animación y foto |
 | `letra.woff2` | Letra JetBrains Mono (licencia SIL OFL 1.1) |
