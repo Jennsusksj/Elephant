@@ -5,7 +5,7 @@
 <style>
 @font-face{font-family:Letra;src:url(../letra.woff2) format("woff2");font-weight:700}
 :root{color-scheme:dark;--bg:#12040a;--ink:#ffe9e2;--rojo:#ff2f55}
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#050103;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100dvh;display:flex;flex-direction:column}#marco{flex:1;min-height:0;position:relative}#yt{flex:none;height:200px;background:#000}#yt iframe{width:100%;height:200px;border:0;display:block}#yt.apple,#yt.apple iframe{height:175px}#yt.apple{background:#12040a}#canciones{display:contents}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#050103;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;height:100dvh;display:flex;flex-direction:column}#marco{flex:1;min-height:0;position:relative}#yt{flex:none;height:200px;background:#000}#yt iframe{width:100%;height:200px;border:0;display:block}#yt.apple,#yt.apple iframe{height:175px}#yt.apple{background:#12040a}#canciones{display:contents}#colores{display:flex;gap:6px}#colores .b{flex:1;padding:0 4px}#colores [aria-pressed=true]{background:#ffe9e2;color:#23030a}
 canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}button,label.b{font:inherit;color:inherit;cursor:pointer}[hidden]{display:none!important}:focus-visible,label.b:focus-within{outline:3px solid var(--rojo);outline-offset:2px}
 .b{min-height:46px;padding:0 16px;border:0;border-radius:23px;background:rgba(38,8,18,.88);font-weight:600;display:grid;place-items:center;text-align:center}.fuerte{background:var(--rojo);color:#23030a}
 #barra{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px max(10px,env(safe-area-inset-bottom));pointer-events:none}#barra>*{pointer-events:auto}
@@ -16,9 +16,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display
 @media (prefers-reduced-motion:reduce){#flecha,#flecha svg{transition:none}}
 </style></head><body>
 <div id="marco"><canvas id="cv" role="img" aria-label="Retrato de una mujer hecho de letras rojas, con otra copia difuminada detrás"></canvas>
-<div id="barra"><div id="lista" hidden><div id="canciones"></div><button class="b" id="sin" hidden>Quitar canción</button><button class="b fuerte" id="play" hidden>Poner música</button><label class="b">Elegir un audio<input type="file" id="audio" accept="audio/*,video/mp4,.m4a,.mp3,.ogg,.opus,.wav"></label><button class="b" id="escena">Otra escena</button><button class="b" id="otra">Volver a armarlo</button><button class="b" id="baja">Descargar video</button></div>
+<div id="barra"><div id="lista" hidden><div id="colores" role="group" aria-label="Color"><button class="b" data-tinta="1">Azul</button><button class="b" data-tinta="2">Rojo</button><button class="b" data-tinta="0">Letras</button></div><div id="canciones"></div><button class="b" id="sin" hidden>Quitar canción</button><button class="b fuerte" id="play" hidden>Poner música</button><label class="b">Elegir un audio<input type="file" id="audio" accept="audio/*,video/mp4,.m4a,.mp3,.ogg,.opus,.wav"></label><button class="b" id="escena">Otra escena</button><button class="b" id="otra">Volver a armarlo</button><button class="b" id="baja">Descargar video</button></div>
 <button id="flecha" aria-expanded="false" aria-controls="lista" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l6-6 6 6"/></svg></button></div>
 <div id="rec" hidden><span id="rect" role="status"></span><button class="b fuerte" id="recs" hidden>Guardar video</button><button class="b" id="recn">Cancelar</button></div>
 <div id="aviso" role="status" hidden></div></div><div id="yt" hidden></div>
-<script src="rostro.js?v=13"></script><script src="app.js?v=13"></script>
+<script src="rostro.js?v=14"></script><script src="app.js?v=14"></script>
 </body></html>

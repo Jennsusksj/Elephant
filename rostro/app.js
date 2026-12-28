@@ -32,6 +32,10 @@ async function ponYT(c) {
 $('canciones').append(...CANCIONES.map(c => { const b = document.createElement('button'); b.className = 'b'; b.textContent = c.nombre; b.onclick = () => ponYT(c); return b; })); $('sin').onclick = quitaYT;
 // la primera vez que se toca el reproductor, el rostro vuelve a aparecer: así empieza junto con la canción
 addEventListener('blur', () => setTimeout(() => { const f = document.activeElement; if (f?.tagName === 'IFRAME' && $('yt').contains(f) && !f.dataset.ya && !grab) { f.dataset.ya = 1; t0 = performance.now(); } }, 0));
+// ---------- color: azul y rojo son el estilo tinta; letras es el original
+let tinta = {rojo: 2, letras: 0}[new URLSearchParams(location.search).get('color')] ?? 1;
+const colores = [...document.querySelectorAll('[data-tinta]')], marca = () => colores.forEach(b => b.setAttribute('aria-pressed', +b.dataset.tinta === tinta)); marca();
+for (const b of colores) b.onclick = () => { if (grab) return; tinta = +b.dataset.tinta; marca(); t0 = performance.now(); };
 // ---------- menú
 let qt; const mueve = () => { $('barra').classList.remove('quieta'); clearTimeout(qt); qt = setTimeout(() => $('lista').hidden && $('barra').classList.add('quieta'), 3000); }; addEventListener('pointerdown', mueve); mueve();
 const menu = v => { $('lista').hidden = !v; $('flecha').setAttribute('aria-expanded', v); $('flecha').setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú'); mueve(); };
@@ -57,7 +61,7 @@ let tv = 0, nv = 0, sv = 0; const sua = x => (x = Math.min(1, Math.max(0, x)), x
   if (suena()) { an.getByteFrequencyData(dat); let s = 0; for (let i = 1; i < 6; i++) s += dat[i] / 255 / 5; prom += (s - prom) * .03; g = Math.min(1, Math.max(0, (s - prom) * 5)); } else g = Math.exp(-((t * BPM / 60) % 1) * 5) * .7;
   golpe = Math.max(g, golpe * .86);
   // el rostro aparece una sola vez: se arma desde una esquina (0 a DERRITE) y de una vez se va hacia atrás, derritiéndose, hasta quedar solo las letras
-  es.pinta({t, golpe, arma: t < DERRITE ? 1.35 * t / DERRITE : 9, sale: sua((t - 1.5) / 2) * (1 - sua((t - DERRITE - 1) / 4)), fin: 0, otra: 0, derrite: Math.min(1, Math.max(0, (t - DERRITE) / DURA)), ...window.PRUEBA}); requestAnimationFrame(cuadro);
+  es.pinta({t, golpe, arma: t < DERRITE ? 1.35 * t / DERRITE : 9, sale: sua((t - 1.5) / 2) * (1 - sua((t - DERRITE - 1) / 4)), fin: 0, otra: 0, tinta, derrite: Math.min(1, Math.max(0, (t - DERRITE) / DURA)), ...window.PRUEBA}); requestAnimationFrame(cuadro);
 })();
 window.APP = {t0: () => t0};
 })();

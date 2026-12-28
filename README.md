@@ -16,7 +16,7 @@ Hecho por [@Jennsusksj](https://github.com/Jennsusksj).
 
 - **Hacia el amanecer:** caminan por la carretera, hacia el horizonte.
 - **Por el andén:** caminan de lado, con letra más fina y el recorrido de otro video.
-- **Rostro:** un retrato hecho de letras que aparece una sola vez y se derrite (con `DERRITE` y `DURA`, en `rostro/app.js`, se cambia cuándo empieza y cuánto tarda; con `CUADRO`, en `rostro/rostro.js`, el tamaño del recuadro). Está en la carpeta `rostro`, con su propia canción (se cambia al principio de `rostro/app.js`, con un enlace de Apple Music o un código de YouTube).
+- **Rostro:** un retrato hecho de letras que aparece una sola vez y se derrite (con `DERRITE` y `DURA`, en `rostro/app.js`, se cambia cuándo empieza y cuánto tarda; con `CUADRO`, en `rostro/rostro.js`, el tamaño del recuadro). Tiene tres colores: azul, rojo y letras; para abrir directo en uno, agrega `?color=azul`, `?color=rojo` o `?color=letras`. Está en la carpeta `rostro`, con su propia canción (se cambia al principio de `rostro/app.js`, con un enlace de Apple Music o un código de YouTube).
 
 La flechita de abajo abre el menú. Las animaciones se cambian con **Otra escena** o deslizando el dedo de lado. La canción no se corta. Para abrir directo en una, agrega al link `?a=carretera` o `?a=anden`; el retrato abre en `/Elephant/rostro/`.
 
@@ -38,7 +38,7 @@ Todo está en `config.js`:
 - **Fecha y lugar:** `sello` es el texto chiquito de arriba.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=13` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=14` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
