@@ -10,10 +10,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--sol);outline-offset:2px}
-#marco{position:relative;flex:1;min-height:0}.cv{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;transition:opacity .5s}.cv.ve{opacity:1}
+#marco{position:relative;flex:1;min-height:0}.cv{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .5s}.cv.ve{opacity:1;pointer-events:auto}
 #yt{flex:none;height:200px;background:#000}#yt iframe{width:100%;height:200px;border:0;display:block}
-#barra{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px 12px max(14px,env(safe-area-inset-bottom));transition:opacity .4s}
-#barra.quieta{opacity:0}#barra:focus-within{opacity:1}
+#barra{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:8px;align-items:center;padding:0 12px max(10px,env(safe-area-inset-bottom));pointer-events:none}#barra>*{pointer-events:auto}
+#lista{display:flex;flex-direction:column;gap:8px;width:220px}#lista .b{width:100%}
+#flecha{width:44px;height:44px;border:0;border-radius:22px;background:rgba(37,18,62,.7);padding:0;display:grid;place-items:center;transition:opacity .4s}#flecha svg{transition:transform .25s}#flecha[aria-expanded=true] svg{transform:rotate(180deg)}
+.quieta #flecha{opacity:.35}#flecha:focus-visible{opacity:1}
+#pista{margin:0;padding:8px 14px;border-radius:18px;background:rgba(22,10,38,.72);color:var(--ink);font-size:15px;pointer-events:none!important}
+#rec{position:absolute;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));margin:auto;max-width:420px;padding:12px 14px;border-radius:18px;background:var(--bg);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;z-index:3}#rect{flex:1 1 170px;font-weight:600}
+@media (prefers-reduced-motion:reduce){#flecha,#flecha svg,.cv{transition:none!important}}
 .b{min-height:46px;padding:0 13px;flex:none;font-size:15px;white-space:nowrap;border:0;border-radius:23px;background:rgba(37,18,62,.86);font-weight:600}
 .b.fuerte{background:var(--sol);color:#2a0d12}
 #hoja{position:absolute;inset:auto 0 0;max-height:62%;background:var(--bg);border-radius:20px 20px 0 0;display:flex;flex-direction:column;z-index:2;max-width:560px;margin:0 auto}
@@ -31,7 +36,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sol);margin:0}output
 #firma{font-size:13px;padding-top:6px}a{color:var(--sol)}
 </style></head><body>
 <div id="marco">
-<div id="barra"><button class="b fuerte" id="play">Poner música</button><button class="b" id="otra">Otra escena</button><button class="b" id="abre">Editar</button></div>
+<div id="barra"><p id="pista">Toca la pantalla para poner la música</p>
+<div id="lista" hidden><button class="b fuerte" id="play">Poner música</button><button class="b" id="otra">Otra escena</button><button class="b" id="baja">Descargar escena</button><button class="b" id="abre">Editar</button></div>
+<button id="flecha" aria-expanded="false" aria-controls="lista" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l6-6 6 6"/></svg></button></div>
+<div id="rec" hidden><span id="rect" role="status"></span><button class="b fuerte" id="recs" hidden>Guardar video</button><button class="b" id="recn">Cancelar</button></div>
 <div id="hoja" hidden role="dialog" aria-label="Personalizar"><header><h1>Personalizar</h1><button class="b" id="cierra">Listo</button></header><div id="cont">
 <section><h2>Ritmo</h2><button class="b fuerte" id="tap">Toca aquí en cada “tum”</button>
 <label for="bpm" class="f" style="justify-content:space-between">Velocidad del tum <output id="bpmo"></output></label><input type="range" id="bpm" min="50" max="170" step="1">
@@ -41,7 +49,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--sol);margin:0}output
 <p style="margin-bottom:6px">Cómo se ve</p><div class="f" id="estilo"></div><p style="margin-bottom:6px">En el cielo</p><div class="f"><button class="o" id="elef">Elefante de estrellas</button></div></section>
 <section><h2>Personas</h2><div id="gente"></div></section>
 <section><h2>Texto de la invitación</h2><p style="margin:0">Si lo dejas vacío, queda solo el movimiento.</p><label class="t" for="titulo">Título<input id="titulo" maxlength="60" placeholder="¿Vienes?"></label><label class="t" for="detalle">Detalle<textarea id="detalle" maxlength="160" rows="2" placeholder="Sábado, 5:00 a. m. en el mirador"></textarea></label></section>
-<section><h2>Enviar</h2><div class="f"><button class="b fuerte" id="link">Copiar link</button><button class="b" id="graba">Grabar video de 20 s</button></div><p id="nota"></p><p id="firma"></p></section>
+<section><h2>Enviar</h2><div class="f"><button class="b fuerte" id="link">Copiar link</button><button class="b" id="graba">Descargar escena</button></div><p id="nota"></p><p id="firma"></p></section>
 </div></div><div id="aviso" role="status" hidden></div></div><div id="yt" hidden></div>
-<script src="config.js?v=7"></script><script src="escena.js?v=7"></script><script src="escena2.js?v=7"></script><script src="app.js?v=7"></script>
+<script src="config.js?v=8"></script><script src="escena.js?v=8"></script><script src="escena2.js?v=8"></script><script src="app.js?v=8"></script>
 </body></html>

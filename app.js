@@ -19,7 +19,7 @@ function escena(a) {
   const im = new Image(); im.onload = () => (e.recorrido || e.paisaje)(im); im.src = a.paisaje; e.cv = cv; return hechas[a.id] = e;
 }
 function ponAnim(a) {
-  if (grab) return aviso('Espera a que termine de grabar.'); anim = a; esc = escena(a); for (const h of Object.values(hechas)) h.cv.classList.toggle('ve', h === esc); cal = 1; ponFondo(E.fondo);
+  if (grab || !$('rec').hidden) return aviso('Primero termina con el video.'); anim = a; esc = escena(a); for (const h of Object.values(hechas)) h.cv.classList.toggle('ve', h === esc); cal = 1; ponFondo(E.fondo);
 }
 const otra = d => { const l = C.animaciones; ponAnim(l[(l.indexOf(anim) + d + l.length) % l.length]); };
 
@@ -50,7 +50,7 @@ function seg() { // segundos dentro de la canción
 }
 const tums = () => E.cancion.ritmo != null && sonando ? anc.b + (ctx.currentTime - (ctx.outputLatency || 0) - anc.t) * E.bpm / 60 : seg() * E.bpm / 60 + E.fase;
 let primera = true; // la primera vez que suena, todo se arma desde cero
-function boton() { if (sonando && primera) { primera = false; tF = performance.now(); } $('play').textContent = sonando ? 'Pausar' : 'Poner música'; }
+function boton() { if (sonando && primera) { primera = false; tF = performance.now(); $('pista').hidden = true; } $('play').textContent = sonando ? 'Pausar' : 'Poner música'; }
 function cargaYT() { return ytListo ||= new Promise((ok, no) => { const s = document.createElement('script'); window.onYouTubeIframeAPIReady = ok; s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytListo = null; no(); }; document.head.append(s); setTimeout(no, 9000); }); }
 async function preparaYT() {
   const c = E.cancion; $('yt').hidden = false; $('yt').innerHTML = '<div id="ytp"></div>'; yt = null;
@@ -90,7 +90,7 @@ function pinta() {
   opc('estilo', [['cambia', 'Se va armando'], ['letras', 'Ya armado']], E.estilo, v => { E.estilo = v; tF = performance.now(); pinta(); });
   $('elef').setAttribute('aria-pressed', E.elefante); $('bpm').value = E.bpm; $('bpmo').textContent = Math.round(E.bpm) + ' por minuto';
   const loc = E.fondo?.local && 'tu fondo';
-  $('nota').textContent = loc ? `Ojo: ${loc} solo está en este celular y no viaja con el link. Súbelo a GitHub y agrégalo en config.js, o graba el video.` : 'El link guarda todo lo que elegiste. Quien lo abra toca “Poner música” y listo.';
+  $('nota').textContent = loc ? `Ojo: ${loc} solo está en este celular y no viaja con el link. Súbelo a GitHub y agrégalo en config.js, o descarga la escena.` : 'El link guarda todo lo que elegiste. Quien lo abra toca la pantalla y suena la canción.';
   esc.personas(E.p1, E.p2); esc.texto(E.titulo, E.detalle, ...anim.sello);
 }
 $('gente').innerHTML = ['p1', 'p2'].map((p, i) => `<div>Persona ${i + 1}</div><div class="col">${['Camisa', 'Pantalón', 'Pelo', 'Piel'].map((n, j) => `<label>${n}<input type="color" id="${p}c${j}"></label>`).join('')}</div><div class="f" style="margin-bottom:16px">${['Pelo largo', 'Barba', 'Gafas'].map((n, j) => `<button class="o" id="${p}x${j + 4}">${n}</button>`).join('')}</div>`).join('');
@@ -104,12 +104,16 @@ let taps = []; $('tap').onclick = () => {
   if (taps.length < 4) { $('tap').textContent = `Sigue: ${4 - taps.length} más`; return; }
   const v = Math.min(170, Math.max(50, 60000 * (taps.length - 1) / (n - taps[0]))); cambiaBpm(v); if (!(E.cancion.ritmo != null && sonando)) { const b = tums(); E.fase += Math.round(b) - b; } $('tap').textContent = `¡Eso! ${Math.round(v)} por minuto`; };
 $('otra').onclick = () => otra(1);
-{ let x0 = null, y0; const m = $('marco'); m.addEventListener('touchstart', e => { x0 = e.target.closest('#hoja,#barra') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); // también deslizando el dedo
+{ let x0 = null, y0; const m = $('marco'); m.addEventListener('touchstart', e => { x0 = e.target.closest('#hoja,#barra,#rec') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); // también deslizando el dedo
   m.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) otra(dx < 0 ? 1 : -1); }, {passive: true}); }
 $('fFondo').onchange = e => { const f = e.target.files[0]; if (!f) return; const x = {id: '', nombre: f.name, url: URL.createObjectURL(f), video: f.type.startsWith('video'), local: 1}; fondos.push(x); ponFondo(x); };
-$('play').onclick = () => sonando ? calla() : suena(); $('abre').onclick = () => { $('hoja').hidden = false; $('barra').hidden = true; $('cierra').focus(); }; const cierra = () => { $('hoja').hidden = true; $('barra').hidden = false; $('abre').focus(); }; $('cierra').onclick = cierra;
-addEventListener('keydown', e => e.key === 'Escape' && !$('hoja').hidden && cierra());
-let quieto; const mueve = () => { $('barra').classList.remove('quieta'); clearTimeout(quieto); quieto = setTimeout(() => sonando && !grab && $('barra').classList.add('quieta'), 3500); }; addEventListener('pointerdown', mueve); addEventListener('pointermove', mueve); addEventListener('click', mueve);
+const menu = v => { $('lista').hidden = !v; $('flecha').setAttribute('aria-expanded', v); $('flecha').setAttribute('aria-label', v ? 'Cerrar menú' : 'Abrir menú'); if (v) $('pista').hidden = true; mueve(); };
+$('flecha').onclick = () => menu($('lista').hidden); $('lista').addEventListener('click', () => menu(false));
+$('marco').addEventListener('click', e => { if (!e.target.closest('.cv')) return; if (!$('lista').hidden) menu(false); else if (primera && !sonando && !grab) suena(); }); // el primer toque pone la música
+setTimeout(() => $('pista').hidden = true, 9000);
+$('play').onclick = () => sonando ? calla() : suena(); $('abre').onclick = () => { $('hoja').hidden = false; $('barra').hidden = true; $('cierra').focus(); }; const cierra = () => { $('hoja').hidden = true; $('barra').hidden = false; $('flecha').focus({focusVisible: false}); }; $('cierra').onclick = cierra;
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('hoja').hidden) cierra(); else menu(false); });
+let quieto; function mueve() { $('barra').classList.remove('quieta'); clearTimeout(quieto); quieto = setTimeout(() => $('lista').hidden && $('barra').classList.add('quieta'), 3500); } addEventListener('pointerdown', mueve); addEventListener('pointermove', mueve); addEventListener('click', mueve);
 $('firma').append('Hecho por '); { const a = document.createElement('a'); a.href = 'https://github.com/' + C.autor; a.textContent = '@' + C.autor; $('firma').append(a); }
 
 function enlace() { const p = new URLSearchParams({a: anim.id}), c = E.cancion; if (c.id) p.set('c', c.id); p.set('b', E.bpm.toFixed(2)); p.set('k', E.paso); p.set('f', (((E.fase % 24) + 24) % 24).toFixed(2)); if (E.fondo.id && E.fondo.id !== 'propio') p.set('o', E.fondo.id); p.set('v', E.estilo); p.set('e', E.elefante ? 1 : 0);
@@ -117,13 +121,29 @@ function enlace() { const p = new URLSearchParams({a: anim.id}), c = E.cancion; 
 $('link').onclick = async () => { const u = enlace(); try { await navigator.clipboard.writeText(u); aviso('Link copiado. Pégalo en WhatsApp.'); } catch { aviso(u, 20000); } };
 
 // ---------- grabar
-$('graba').onclick = async () => {
-  if (grab) return grab.stop(); const cv = esc.cv; if (!cv.captureStream || !window.MediaRecorder) return aviso('Este navegador no puede grabar. Usa la grabación de pantalla del celular.');
-  const tipo = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); const conA = !E.cancion.youtube; if (conA && !sonando) await suena();
-  const s = cv.captureStream(30); if (conA && dest) dest.stream.getAudioTracks().forEach(t => s.addTrack(t)); const pz = []; tF = performance.now(); grab = new MediaRecorder(s, {mimeType: tipo, videoBitsPerSecond: 9e6});
-  grab.ondataavailable = e => e.data.size && pz.push(e.data); const fin = setTimeout(() => grab?.stop(), 20000);
-  grab.onstop = () => { clearTimeout(fin); grab = null; $('graba').textContent = 'Grabar video de 20 s'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(pz, {type: tipo})); a.download = 'caminata.' + (tipo.includes('mp4') ? 'mp4' : 'webm'); a.click(); aviso(conA ? 'Video listo.' : 'Video listo, sin sonido: el audio de YouTube no se puede grabar. Ponle la canción al subirlo a Instagram o TikTok.', 9000); };
-  grab.start(500); $('graba').textContent = 'Parar y guardar'; cierra(); aviso('Grabando 20 segundos…'); };
+// graba la escena puesta, en vertical (1080 x 1920) y sin música. Empieza justo en un tum, para montarle la canción fácil
+let gT = 0, gB = 0;
+function graba() {
+  if (grab) return; const cv = esc.cv, dura = E.estilo === 'cambia' ? 32 : 20;
+  const tipo = window.MediaRecorder && cv.captureStream && ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.4d0033', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  if (!tipo) return aviso('Este navegador no puede grabar. Usa la grabación de pantalla del celular.');
+  if (!$('hoja').hidden) cierra(); menu(false); $('barra').hidden = true; $('pista').hidden = true; $('aviso').hidden = true; esc.tam(1080, 1920);
+  const pz = [], s = cv.captureStream(30), g = grab = new MediaRecorder(s, {mimeType: tipo, videoBitsPerSecond: 10e6}); let bien = false;
+  gB = Math.ceil((tums() + 2400) / (2 * E.paso)) * 2 * E.paso; gT = tF = performance.now();
+  g.ondataavailable = e => e.data.size && pz.push(e.data);
+  const cuenta = () => { const q = Math.ceil(dura - (performance.now() - gT) / 1000); if (q <= 0) { bien = true; g.stop(); } else $('rect').textContent = `Preparando el video… ${q} s`; }, reloj = setInterval(cuenta, 250);
+  g.onstop = () => {
+    clearInterval(reloj); s.getTracks().forEach(t => t.stop()); grab = null; tF = performance.now(); if (!bien) return finGraba();
+    const mp4 = tipo.includes('mp4'), f = new File(pz, `elephant-${anim.id}.${mp4 ? 'mp4' : 'webm'}`, {type: tipo.split(';')[0]});
+    $('rect').textContent = 'Tu video está listo, sin música.'; $('recn').textContent = 'Cerrar'; $('recs').hidden = false; $('recs').focus();
+    $('recs').onclick = async () => {
+      if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [f]})) { try { await navigator.share({files: [f]}); return finGraba(); } catch (e) { if (e.name === 'AbortError') return; } } // en el celular: "Guardar video"
+      const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); finGraba(); };
+  };
+  $('recs').hidden = true; $('recn').textContent = 'Cancelar'; $('recn').onclick = () => grab ? grab.stop() : finGraba(); $('rec').hidden = false; g.start(500); cuenta();
+}
+function finGraba() { $('rec').hidden = true; $('barra').hidden = false; }
+$('graba').onclick = $('baja').onclick = graba;
 
 // ---------- cada cuadro
 let nv = 0, tv = 0, med0 = 0; // si el celular no alcanza, baja un poco la resolución
@@ -136,11 +156,11 @@ function cuadro() {
   const arma = {w1: s < 2.2 ? r(.3, 2.2) : 2, alto: s < 6 ? -.1 + 2.3 * r(2, 5.6) : 9, e1: med ? r(9, 17) : 0, e2: 0, ver: E.elefante ? r(15, 22) * 1.13 - .13 : -1, w2: s < 9 ? r(6.5, 8.5) : 2, fin: r(95, 98.5) * 1.01,
     ...(anim.escena === 2 ? {anda: s < 3.6 ? 1.05 * ease(r(.2, 3.2)) : 9, crece: s < 13 ? 1.6 * r(4.5, 12.5) : 9} : {lejos: s < 3.6 ? -4 + 44 * r(.2, 3.6) ** 2 : 1e6, crece: s < 13 ? 1.75 * ease(r(4.5, 12.5)) : 3})};
   if (arma.fin) arma.ver = Math.min(arma.ver, 1 - arma.fin * 1.2);
-  let B = Math.max(0, tums() + 2400);
+  const B = grab ? gB + (n - gT) / 1000 * E.bpm / 60 : Math.max(0, tums() + 2400);
   esc.pinta({B, k: E.paso, t: n / 1000, ...arma, ...window.PRUEBA}); requestAnimationFrame(cuadro);
 }
 {  const busca = (l, id, d) => l.find(x => x.id === id) || l.find(x => x.id === d) || l[0], o = {}; if (q.has('b')) o.bpm = num(q.get('b'), 50, 170, 84); if (q.has('k')) o.paso = Math.round(num(q.get('k'), 1, 4, 2)); if (q.has('f')) o.fase = num(q.get('f'), 0, 24, 0);
   ponCancion(busca(canciones, q.get('c'), I.cancion), o); E.fondo = busca(fondos, q.get('o'), I.fondo); ponAnim(busca(C.animaciones, q.get('a'), I.animacion)); }
 addEventListener('visibilitychange', () => document.hidden && E.cancion.ritmo != null && sonando && calla());
-window.APP = {otra, get anim() { return anim.id; }, t0: () => tF, E, tums, enlace, suena, get sonando() { return sonando; }}; requestAnimationFrame(cuadro);
+window.APP = {graba, otra, get anim() { return anim.id; }, t0: () => tF, E, tums, enlace, suena, get sonando() { return sonando; }}; requestAnimationFrame(cuadro);
 })();

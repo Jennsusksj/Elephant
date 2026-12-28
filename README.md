@@ -17,11 +17,15 @@ Hecho por [@Jennsusksj](https://github.com/Jennsusksj).
 - **Hacia el amanecer:** caminan por la carretera, hacia el horizonte.
 - **Por el andén:** caminan de lado, con letra más fina y el recorrido de otro video.
 
-Se cambian con el botón **Otra escena** o deslizando el dedo de lado. La canción no se corta. Para abrir directo en una, agrega al link `?a=carretera` o `?a=anden`.
+La flechita de abajo abre el menú. Las animaciones se cambian con **Otra escena** o deslizando el dedo de lado. La canción no se corta. Para abrir directo en una, agrega al link `?a=carretera` o `?a=anden`.
+
+## Descargar una escena
+
+En el menú, **Descargar escena** graba la animación que esté puesta (32 segundos, vertical, 1080 x 1920) y al final sale **Guardar video**. Va sin música por los derechos de autor; empieza justo en un "tum" para que sea fácil ponerle la canción en Instagram o TikTok.
 
 ## Hacer una invitación
 
-Abre la página, toca **Editar**, elige todo y toca **Copiar link**. El link guarda lo que elegiste.
+Abre la página, abre el menú, toca **Editar**, elige todo y toca **Copiar link**. El link guarda lo que elegiste.
 
 ## Cambiar la canción, el fondo o las personas
 
@@ -33,7 +37,7 @@ Todo está en `config.js`:
 - **Fecha y lugar:** `sello` es el texto chiquito de arriba.
 - **Personas:** `p1` y `p2` tienen camisa, pantalón, pelo, piel, y 1 o 0 para pelo largo, barba y gafas.
 
-Si después de un cambio la página se ve igual, sube el número de `?v=7` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
+Si después de un cambio la página se ve igual, sube el número de `?v=8` al final de `index.html` (en todas las líneas) para que los celulares carguen lo nuevo.
 
 ## Archivos
 
